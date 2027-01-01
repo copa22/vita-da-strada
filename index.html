@@ -72,7 +72,10 @@ function addBuilding(x,z,w,d,h,facade,seed){
  // piano terra con ingresso e insegna neutra
  cube(g,1.18,2.25,.12,0,1.12,d/2+.08,material(0x4c3b30));
  if(seed%3===0){cube(g,w*.56,.16,.22,0,2.55,d/2+.1,material(0x8c4e35));}
- // Cornicioni, balconcini e dettagli di facciata per rompere l'effetto scatola.\n for(let row=0;row<Math.min(3,rows);row++)for(let col=0;col<cols;col++){if((seed+row+col)%3!==0)continue;const xx=-w/2+(col+.5)*w/cols,yy=2+row*2.7;cube(g,1.05,.11,.62,xx,yy-.67,d/2+.24,trim);cube(g,1.05,.07,.07,xx,yy-.31,d/2+.52,trim);}\n cube(g,w+.5,.12,d+.5,0,3.1,0,trim);\n solids.push({x,z,w,d});
+ // Cornicioni, balconcini e dettagli di facciata per rompere l'effetto scatola.
+ for(let row=0;row<Math.min(3,rows);row++)for(let col=0;col<cols;col++){if((seed+row+col)%3!==0)continue;const xx=-w/2+(col+.5)*w/cols,yy=2+row*2.7;cube(g,1.05,.11,.62,xx,yy-.67,d/2+.24,trim);cube(g,1.05,.07,.07,xx,yy-.31,d/2+.52,trim);}
+ cube(g,w+.5,.12,d+.5,0,3.1,0,trim);
+ solids.push({x,z,w,d});
 }
 function lamp(x,z){
  const iron=material(0x252b30,.45,.65);const p=new THREE.Mesh(new THREE.CylinderGeometry(.055,.085,4,8),iron);p.position.set(x,2,z);scene.add(p);
