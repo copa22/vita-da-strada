@@ -28,7 +28,7 @@ h1{font-size:clamp(39px,10vw,56px);line-height:.9;letter-spacing:-2px;margin:0;f
 .actions{position:absolute;right:15px;bottom:calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:9px;pointer-events:auto}
 .action{width:72px;height:57px;border:1px solid #ffffff62;border-radius:15px;background:#17242edc;color:white;font-size:10px;font-weight:950;letter-spacing:.5px;touch-action:none;backdrop-filter:blur(5px)}
 #run{background:#9c652bdc}#use{background:#28694ddc}
-#look{position:absolute;right:0;top:18%;width:48%;height:45%;pointer-events:auto}
+#look{position:absolute;right:0;top:0;width:58%;height:100%;pointer-events:auto;touch-action:none}
 @media(pointer:coarse){#mobile{display:block}}
 </style>
 </head>
@@ -39,8 +39,9 @@ h1{font-size:clamp(39px,10vw,56px);line-height:.9;letter-spacing:-2px;margin:0;f
 <div id="mobile"><div id="stick"><div id="nub"></div></div><div id="look"></div><div class="actions"><button class="action" id="run">CORRI</button><button class="action" id="use">AZIONE</button></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 const $=s=>document.querySelector(s);
-let scene,camera,renderer,player,bag,police,started=false,hasBag=false,complete=false,cash=0,toastTimer=0,camYaw=0,camPitch=.22;
+let scene,camera,renderer,player,bag,police,started=false,hasBag=false,complete=false,cash=0,toastTimer=0,camYaw=0,camPitch=.22,playerMixer,walkAction,runAction,idleAction;
 const keys={f:false,b:false,l:false,r:false,run:false},joy={x:0,y:0,active:false};
 const solids=[],clock=new THREE.Clock();
 const material=(c,rough=.85,metal=0)=>new THREE.MeshStandardMaterial({color:c,roughness:rough,metalness:metal});
@@ -74,12 +75,27 @@ function tree(x,z,scale=1){
  for(let i=0;i<3;i++){const crown=new THREE.Mesh(new THREE.IcosahedronGeometry((.75-i*.08)*scale,1),leaves);crown.position.set(x+(i-1)*.25*scale,1.8*scale+i*.27*scale,z);scene.add(crown)}
 }
 function person(){
- const g=new THREE.Group(),coat=material(0x202a31),pants=material(0x20252b),skin=material(0xb77e5b),shoe=material(0x111416);
- cube(g,.72,.92,.4,0,1.28,0,coat);
- const head=new THREE.Mesh(new THREE.SphereGeometry(.245,12,10),skin);head.position.y=1.94;g.add(head);
- cube(g,.5,.12,.48,0,2.13,0,material(0x171d22));
- for(const x of [-.2,.2]){cube(g,.22,.68,.24,x,.42,0,pants);cube(g,.25,.13,.36,x,.09,.04,shoe);cube(g,.18,.66,.2,x*2,1.32,0,coat)}
- return g;
+ const root=new THREE.Group();
+ const fallback=new THREE.Group(),coat=material(0x202a31),pants=material(0x20252b),skin=material(0xb77e5b),shoe=material(0x111416);
+ cube(fallback,.72,.92,.4,0,1.28,0,coat);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.245,16,12),skin);head.position.y=1.94;fallback.add(head);
+ cube(fallback,.5,.12,.48,0,2.13,0,material(0x171d22));
+ for(const x of [-.2,.2]){cube(fallback,.22,.68,.24,x,.42,0,pants);cube(fallback,.25,.13,.36,x,.09,.04,shoe);cube(fallback,.18,.66,.2,x*2,1.32,0,coat)}
+ root.add(fallback);root.userData.fallback=fallback;
+ // Modello umano riggato con animazioni idle, camminata e corsa.
+ const loader=new GLTFLoader();loader.load('https://threejs.org/examples/models/gltf/Soldier.glb',gltf=>{
+  const model=gltf.scene;model.scale.setScalar(1.02);model.position.set(0,0,0);
+  model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.roughness=Math.max(o.material.roughness??.7,.55)}}});
+  root.remove(root.userData.fallback);root.add(model);
+  playerMixer=new THREE.AnimationMixer(model);
+  const clips=gltf.animations;const find=n=>clips.find(c=>c.name.toLowerCase().includes(n));
+  const idle=find('idle')||clips[0],walk=find('walk')||clips[1],run=find('run')||walk;
+  if(idle)idleAction=playerMixer.clipAction(idle);
+  if(walk)walkAction=playerMixer.clipAction(walk);
+  if(run)runAction=playerMixer.clipAction(run);
+  if(idleAction)idleAction.play();
+ },undefined,e=>console.warn('Modello 3D non caricato, uso personaggio provvisorio',e));
+ return root;
 }
 function makePolice(){
  const g=new THREE.Group(),dark=material(0x111a22,.55,.3),blue=material(0x1e3854,.5,.2),glass=material(0x78909a,.3);
@@ -109,7 +125,7 @@ function setup(){
  // Auto parcheggiate, per dare scala e vita alla strada.
  function parkedCar(x,z,color,rot=0){const g=new THREE.Group();cube(g,1.8,.58,3.5,0,.62,0,material(color,.55,.2));cube(g,1.45,.62,1.7,0,1.18,-.12,material(0x354c58,.35,.15));for(const xx of [-.92,.92])for(const zz of [-1.1,1.1]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.16,12),material(0x111));w.rotation.z=Math.PI/2;w.position.set(xx,.3,zz);g.add(w)}g.position.set(x,0,z);g.rotation.y=rot;scene.add(g)}
  parkedCar(-16,18,0x6a3330);parkedCar(17,-18,0x283f50,Math.PI);parkedCar(-18,-28,0x77756a,Math.PI/2);
- player=person();player.position.set(-3,0,12);player.traverse(o=>{if(o.isMesh)o.castShadow=true});scene.add(player);
+ player=person();player.position.set(-3,0,12);player.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(player);
  bag=makeBag();bag.position.set(13,0,-12);scene.add(bag);
  // Zona di fuga visibile
  const ring=new THREE.Mesh(new THREE.RingGeometry(3,3.6,40),new THREE.MeshBasicMaterial({color:0x5de69b,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.set(-38,.14,-36);scene.add(ring);
@@ -129,8 +145,8 @@ function frame(){
  requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.04);
  if(started){
   let x=(keys.r?1:0)-(keys.l?1:0)+joy.x,y=(keys.b?1:0)-(keys.f?1:0)+joy.y;const n=Math.hypot(x,y);if(n>1){x/=n;y/=n}
-  if(n>.08){const speed=keys.run?7.2:4.2;const dx=(x*Math.cos(camYaw)-y*Math.sin(camYaw))*speed*dt,dz=(x*Math.sin(camYaw)+y*Math.cos(camYaw))*speed*dt;if(!collision(player.position.x+dx,player.position.z))player.position.x+=dx;if(!collision(player.position.x,player.position.z+dz))player.position.z+=dz;player.rotation.y=Math.atan2(dx,dz)}
-  const distance=9;const target=new THREE.Vector3(player.position.x+Math.sin(camYaw)*distance,4.4+camPitch*5,player.position.z+Math.cos(camYaw)*distance);camera.position.lerp(target,.11);camera.lookAt(player.position.x,1.25,player.position.z);
+  if(n>.08){const sprint=keys.run,speed=sprint?7.2:4.2;const dx=(x*Math.cos(camYaw)-y*Math.sin(camYaw))*speed*dt,dz=(x*Math.sin(camYaw)+y*Math.cos(camYaw))*speed*dt;if(!collision(player.position.x+dx,player.position.z))player.position.x+=dx;if(!collision(player.position.x,player.position.z+dz))player.position.z+=dz;player.rotation.y=Math.atan2(dx,dz);if(playerMixer){const next=sprint?runAction:walkAction;if(next&&next!==walkAction||next){const current=sprint?walkAction:runAction;if(current&&current.isRunning())current.fadeOut(.16);next?.reset().fadeIn(.16).play();}}}else if(playerMixer){walkAction?.fadeOut(.15);runAction?.fadeOut(.15);idleAction?.reset().fadeIn(.15).play()}
+  const distance=7.2;const horizontal=Math.cos(camPitch)*distance;const target=new THREE.Vector3(player.position.x+Math.sin(camYaw)*horizontal,2.25+Math.sin(camPitch)*distance,player.position.z+Math.cos(camYaw)*horizontal);camera.position.lerp(target,.18);camera.lookAt(player.position.x,1.25,player.position.z);if(playerMixer)playerMixer.update(dt);
   const toBag=player.position.distanceTo(bag.position),toExit=player.position.distanceTo(new THREE.Vector3(-38,0,-36));
   if(!hasBag&&toBag<3.2){$('#hint').textContent='AZIONE · Recupera il borsone';$('#hint').style.display='block'}else if(hasBag&&!complete&&toExit<5){$('#hint').textContent='AZIONE · Completa la missione';$('#hint').style.display='block'}else $('#hint').style.display='none';
   if(hasBag&&!complete){const dx=player.position.x-police.position.x,dz=player.position.z-police.position.z,dist=Math.hypot(dx,dz);if(dist>2.5){police.position.x+=dx/dist*2.7*dt;police.position.z+=dz/dist*2.7*dt;police.rotation.y=Math.atan2(dx,dz)}if(dist<2.5){hasBag=false;cash=Math.max(0,cash-250);$('#cash').textContent='€ '+cash;$('#wanted').style.display='none';$('#objective').textContent='OBIETTIVO · Recupera il borsone';police.position.set(-55,0,52);player.position.set(-3,0,12);toast('Ti hanno fermato. Riprova la missione.');}}
@@ -143,7 +159,7 @@ function joyMove(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy
 stick.addEventListener('pointerdown',e=>{joy.active=true;stick.setPointerCapture(e.pointerId);joyMove(e)});stick.addEventListener('pointermove',e=>{if(joy.active)joyMove(e)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>stick.addEventListener(ev,()=>{joy.active=false;joy.x=0;joy.y=0;nub.style.transform='translate(0,0)'}));
 function hold(id,key){const el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true;el.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,()=>keys[key]=false))}
 hold('#run','run');$('#use').addEventListener('pointerdown',e=>{e.preventDefault();useAction()});
-let lookId=null,lastX=0,lastY=0;const look=$('#look');look.addEventListener('pointerdown',e=>{lookId=e.pointerId;lastX=e.clientX;lastY=e.clientY;look.setPointerCapture(e.pointerId)});look.addEventListener('pointermove',e=>{if(lookId!==e.pointerId)return;camYaw-=(e.clientX-lastX)*.006;camPitch=Math.max(-.05,Math.min(.65,camPitch+(e.clientY-lastY)*.003));lastX=e.clientX;lastY=e.clientY});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>look.addEventListener(ev,()=>lookId=null));
+let lookId=null,lastX=0,lastY=0;const look=$('#look');look.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;lookId=e.pointerId;lastX=e.clientX;lastY=e.clientY;look.setPointerCapture(e.pointerId)});look.addEventListener('pointermove',e=>{if(lookId!==e.pointerId)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;camYaw-=dx*.009;camPitch=Math.max(-.18,Math.min(.72,camPitch+dy*.006));lastX=e.clientX;lastY=e.clientY});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>look.addEventListener(ev,()=>lookId=null));
 document.addEventListener('keydown',e=>{if(['w','ArrowUp'].includes(e.key))keys.f=true;if(['s','ArrowDown'].includes(e.key))keys.b=true;if(['a','ArrowLeft'].includes(e.key))keys.l=true;if(['d','ArrowRight'].includes(e.key))keys.r=true;if(e.key==='Shift')keys.run=true;if(e.key==='e'||e.key===' ')useAction()});
 document.addEventListener('keyup',e=>{if(['w','ArrowUp'].includes(e.key))keys.f=false;if(['s','ArrowDown'].includes(e.key))keys.b=false;if(['a','ArrowLeft'].includes(e.key))keys.l=false;if(['d','ArrowRight'].includes(e.key))keys.r=false;if(e.key==='Shift')keys.run=false});
 $('#start').addEventListener('click',()=>{started=true;$('#intro').style.display='none';$('#hud').style.display='block';});
