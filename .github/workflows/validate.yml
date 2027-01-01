@@ -1,0 +1,28 @@
+name: Validate game modules
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check JavaScript module syntax
+        run: |
+          set -e
+          for file in src/*.js; do
+            echo "Checking $file"
+            node --input-type=module --check < "$file"
+          done
