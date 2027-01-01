@@ -39,13 +39,13 @@ h1{font-size:clamp(39px,10vw,56px);line-height:.9;letter-spacing:-2px;margin:0;f
 #use{width:82px;height:70px;border-color:#72c99b99;background:linear-gradient(145deg,#32865bed,#174c3bed)}
 .action:active{transform:scale(.94);filter:brightness(1.2)}
 #crouch{background:linear-gradient(145deg,#46545beF,#202a31ed);border-color:#b9c9d099}
-#look{position:absolute;right:0;top:0;width:58%;height:100%;pointer-events:auto;touch-action:none}
+#look{position:absolute;right:0;top:0;width:58%;height:100%;pointer-events:auto;touch-action:none;cursor:grab}#look:after{content:'TRASCINA PER GUARDARE';position:absolute;right:102px;bottom:calc(27px + env(safe-area-inset-bottom));font-size:7px;letter-spacing:1.2px;color:#ffffff70;text-shadow:0 2px 5px #000;pointer-events:none}#look.dragging{cursor:grabbing}
 @media(pointer:coarse){#mobile{display:block}}
 @media(max-width:390px){#stick{width:126px;height:126px}#nub{left:37px;top:37px;width:50px;height:50px}.actions{right:12px}.action{width:68px;height:59px}}
 #missionbar{max-width:min(300px,72vw);margin-top:12px;padding:12px 14px 13px 15px;border:1px solid #ffffff22;border-left:3px solid #e8ad61;border-radius:4px 13px 13px 4px;background:linear-gradient(120deg,#101820ed,#17232bdc);backdrop-filter:blur(10px)}
 #missionbar small{font-size:8px;letter-spacing:1.8px;color:#e8ad61}
 #objective{font-size:12px;line-height:1.4;margin-top:3px}
-#radarWrap{position:fixed;z-index:3;left:15px;bottom:calc(177px + env(safe-area-inset-bottom));width:146px;height:146px;border-radius:50%;overflow:hidden;border:3px solid #d8d9d4;background:#10171de8;box-shadow:0 6px 24px #0009;pointer-events:none}
+#radarWrap{display:none;position:fixed;z-index:3;left:15px;bottom:calc(177px + env(safe-area-inset-bottom));width:146px;height:146px;border-radius:50%;overflow:hidden;border:3px solid #d8d9d4;background:#10171de8;box-shadow:0 6px 24px #0009;pointer-events:none}
 #radar{width:100%;height:100%;display:block}
 #radarLabel{position:absolute;left:0;right:0;bottom:0;padding:4px;text-align:center;background:#101820d9;color:#dfe4e2;font-size:7px;letter-spacing:1.7px;font-weight:900}
 #mobile .actions{gap:9px}
@@ -69,7 +69,7 @@ import * as THREE from 'three';
 const $=s=>document.querySelector(s);
 let scene,camera,renderer,player,bag,police,started=false,hasBag=false,complete=false,cash=0,toastTimer=0,camYaw=0,camPitch=.22,crouching=false,moveBlend=0,gameTime=0;
 const keys={f:false,b:false,l:false,r:false,run:false},joy={x:0,y:0,active:false};
-const solids=[],clock=new THREE.Clock();
+const solids=[],obstacles=[],clock=new THREE.Clock();
 const material=(c,rough=.85,metal=0)=>new THREE.MeshStandardMaterial({color:c,roughness:rough,metalness:metal});
 function cube(parent,w,h,d,x,y,z,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);parent.add(o);return o}
 function toast(t){const el=$('#toast');el.textContent=t;el.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.display='none',2300)}
@@ -93,12 +93,14 @@ function addBuilding(x,z,w,d,h,facade,seed){
  solids.push({x,z,w,d});
 }
 function lamp(x,z){
+ obstacles.push({x,z,r:.48});
  const iron=material(0x252b30,.45,.65);const p=new THREE.Mesh(new THREE.CylinderGeometry(.055,.085,4,8),iron);p.position.set(x,2,z);scene.add(p);
  cube(scene,.8,.075,.12,x+.3,3.83,z,iron);
  const bulb=new THREE.Mesh(new THREE.SphereGeometry(.16,8,8),new THREE.MeshStandardMaterial({color:0xffd69a,emissive:0xffa43a,emissiveIntensity:1.25}));bulb.position.set(x+.6,3.72,z);scene.add(bulb);
  const light=new THREE.PointLight(0xffbb72,1.0,10);light.position.set(x+.6,3.5,z);scene.add(light);
 }
 function tree(x,z,scale=1){
+ obstacles.push({x,z,r:.72*scale});
  const trunk=material(0x59402d),leaves=material(0x354f3e);
  const t=new THREE.Mesh(new THREE.CylinderGeometry(.16*scale,.22*scale,1.8*scale,7),trunk);t.position.set(x,.9*scale,z);scene.add(t);
  for(let i=0;i<3;i++){const crown=new THREE.Mesh(new THREE.IcosahedronGeometry((.75-i*.08)*scale,1),leaves);crown.position.set(x+(i-1)*.25*scale,1.8*scale+i*.27*scale,z);scene.add(crown)}
@@ -151,7 +153,7 @@ function setup(){
  for(const x of [-9,9]){const planter=new THREE.Mesh(new THREE.CylinderGeometry(1.3,1.4,.5,12),material(0x666a61));planter.position.set(x,.3,0);scene.add(planter);tree(x,0,.65)}
  for(let z=-88;z<=88;z+=24){tree(-9,z,.8);tree(9,z,.8);lamp(-7,z+8);lamp(7,z+8)}
  // Auto parcheggiate, per dare scala e vita alla strada.
- function parkedCar(x,z,color,rot=0){const g=new THREE.Group();cube(g,1.8,.58,3.5,0,.62,0,material(color,.55,.2));cube(g,1.45,.62,1.7,0,1.18,-.12,material(0x354c58,.35,.15));for(const xx of [-.92,.92])for(const zz of [-1.1,1.1]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.16,12),material(0x111));w.rotation.z=Math.PI/2;w.position.set(xx,.3,zz);g.add(w)}g.position.set(x,0,z);g.rotation.y=rot;scene.add(g)}
+ function parkedCar(x,z,color,rot=0){const g=new THREE.Group();cube(g,1.8,.58,3.5,0,.62,0,material(color,.55,.2));cube(g,1.45,.62,1.7,0,1.18,-.12,material(0x354c58,.35,.15));for(const xx of [-.92,.92])for(const zz of [-1.1,1.1]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.16,12),material(0x111));w.rotation.z=Math.PI/2;w.position.set(xx,.3,zz);g.add(w)}g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);obstacles.push({x,z,r:1.35})}
  parkedCar(-16,18,0x6a3330);parkedCar(17,-18,0x283f50,Math.PI);parkedCar(-18,-28,0x77756a,Math.PI/2);
  player=person();player.position.set(-3,0,12);player.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(player);
  bag=makeBag();bag.position.set(13,0,-12);scene.add(bag);
@@ -162,7 +164,11 @@ function setup(){
  addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
  frame();
 }
-function collision(x,z){if(Math.abs(x)>105||Math.abs(z)>105)return true;return solids.some(b=>Math.abs(x-b.x)<b.w/2+.85&&Math.abs(z-b.z)<b.d/2+.85)}
+function collision(x,z){
+ if(Math.abs(x)>105||Math.abs(z)>105)return true;
+ if(solids.some(b=>Math.abs(x-b.x)<b.w/2+.85&&Math.abs(z-b.z)<b.d/2+.85))return true;
+ return obstacles.some(o=>Math.hypot(x-o.x,z-o.z)<o.r+.48);
+}
 function useAction(){
  if(!started)return;
  if(!hasBag&&player.position.distanceTo(bag.position)<3.2){hasBag=true;scene.remove(bag);cash+=250;$('#cash strong').textContent='€ '+cash;$('#objective').textContent='Scappa dalla zona e raggiungi il punto di fuga';$('#missionbar small').textContent='MISSIONE · FUGA';$('#wanted').style.display='block';toast('Obiettivo recuperato. La polizia è sulle tue tracce.');return}
@@ -199,10 +205,24 @@ function joyMove(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy
 stick.addEventListener('pointerdown',e=>{joy.active=true;stick.setPointerCapture(e.pointerId);joyMove(e)});stick.addEventListener('pointermove',e=>{if(joy.active)joyMove(e)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>stick.addEventListener(ev,()=>{joy.active=false;joy.x=0;joy.y=0;nub.style.transform='translate(0,0)'}));
 function hold(id,key){const el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true;el.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,()=>keys[key]=false))}
 hold('#run','run');$('#crouch').addEventListener('pointerdown',e=>{e.preventDefault();crouching=!crouching;$('#crouch').textContent=crouching?'IN PIEDI':'ACCOV.';$('#crouch').style.filter=crouching?'brightness(1.35)':'none';toast(crouching?'Ti stai muovendo accovacciato':'Sei in piedi')});$('#use').addEventListener('pointerdown',e=>{e.preventDefault();useAction()});
-let lookId=null,lastX=0,lastY=0;const look=$('#look');look.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;lookId=e.pointerId;lastX=e.clientX;lastY=e.clientY;look.setPointerCapture(e.pointerId)});look.addEventListener('pointermove',e=>{if(lookId!==e.pointerId)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;camYaw-=dx*.009;camPitch=Math.max(-.18,Math.min(.72,camPitch+dy*.006));lastX=e.clientX;lastY=e.clientY});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>look.addEventListener(ev,()=>lookId=null));
+let lookId=null,lastX=0,lastY=0;const look=$('#look');
+look.addEventListener('pointerdown',e=>{
+ if(e.target.closest('button'))return;
+ lookId=e.pointerId;lastX=e.clientX;lastY=e.clientY;look.classList.add('dragging');
+ try{look.setPointerCapture(e.pointerId)}catch(_){}
+});
+look.addEventListener('pointermove',e=>{
+ if(lookId!==e.pointerId)return;
+ const dx=e.clientX-lastX,dy=e.clientY-lastY;
+ // Sensibilità aumentata e indipendente dalla frequenza del touch.
+ camYaw-=dx*.0125;
+ camPitch=THREE.MathUtils.clamp(camPitch+dy*.009,-.22,.82);
+ lastX=e.clientX;lastY=e.clientY;
+});
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>look.addEventListener(ev,()=>{lookId=null;look.classList.remove('dragging')}));
 document.addEventListener('keydown',e=>{if(['w','ArrowUp'].includes(e.key))keys.f=true;if(['s','ArrowDown'].includes(e.key))keys.b=true;if(['a','ArrowLeft'].includes(e.key))keys.l=true;if(['d','ArrowRight'].includes(e.key))keys.r=true;if(e.key==='Shift')keys.run=true;if(e.key==='Control')crouching=true;if(e.key==='e'||e.key===' ')useAction()});
 document.addEventListener('keyup',e=>{if(['w','ArrowUp'].includes(e.key))keys.f=false;if(['s','ArrowDown'].includes(e.key))keys.b=false;if(['a','ArrowLeft'].includes(e.key))keys.l=false;if(['d','ArrowRight'].includes(e.key))keys.r=false;if(e.key==='Shift')keys.run=false;if(e.key==='Control')crouching=false});
-window.__startGame=()=>{started=true;$('#intro').style.display='none';$('#hud').style.display='block';};
+window.__startGame=()=>{started=true;$('#intro').style.display='none';$('#hud').style.display='block';$('#radarWrap').style.display='block';};
 try{setup()}catch(e){console.error(e);toast('Errore di caricamento: '+e.message)}
 </script>
 <script>
