@@ -38,6 +38,7 @@ h1{font-size:clamp(39px,10vw,56px);line-height:.9;letter-spacing:-2px;margin:0;f
 #run{border-color:#e4a95c99;background:linear-gradient(145deg,#b87936ed,#57371feF)}
 #use{width:82px;height:70px;border-color:#72c99b99;background:linear-gradient(145deg,#32865bed,#174c3bed)}
 .action:active{transform:scale(.94);filter:brightness(1.2)}
+#crouch{background:linear-gradient(145deg,#46545beF,#202a31ed);border-color:#b9c9d099}
 #look{position:absolute;right:0;top:0;width:58%;height:100%;pointer-events:auto;touch-action:none}
 @media(pointer:coarse){#mobile{display:block}}
 @media(max-width:390px){#stick{width:126px;height:126px}#nub{left:37px;top:37px;width:50px;height:50px}.actions{right:12px}.action{width:68px;height:59px}}
@@ -47,12 +48,12 @@ h1{font-size:clamp(39px,10vw,56px);line-height:.9;letter-spacing:-2px;margin:0;f
 <div id="intro"><div class="panel"><div class="eyebrow">UN OPEN WORLD CRIMINALE</div><h1>VITA DA<br>LADRO</h1><div class="sub">NOVA VELA — una città che non dorme mai.<br>Esplora le strade, trova il tuo obiettivo e preparati a sparire.</div><div class="meta"><span>3D THIRD PERSON</span><span>MOBILE FIRST</span><span>FREE ROAM</span></div><button class="start" id="start">ENTRA NELLA CITTÀ</button><div class="note">PROTOTIPO DI SVILUPPO · VERSIONE 0.2</div></div></div>
 <div id="hud"><div id="topbar"><div id="brandbox"><div id="brand">VITA DA LADRO</div><div id="district">NOVA VELA · CENTRO</div></div><div id="cash"><small>CONTANTI</small><strong>€ 0</strong></div></div><div id="missionbar"><small>OBIETTIVO ATTUALE</small><div id="objective">Raggiungi il borsone</div></div><div id="wanted">RICERCATO &nbsp; ★☆☆</div></div>
 <div id="hint"></div><div id="toast"></div>
-<div id="mobile"><div id="stick"><div id="nub"></div></div><div id="look"></div><div class="actions"><button class="action" id="run">CORRI</button><button class="action" id="use">AZIONE</button></div></div>
+<div id="mobile"><div id="stick"><div id="nub"></div></div><div id="look"></div><div class="actions"><button class="action" id="run">CORRI</button><button class="action" id="crouch">ACCOV.</button><button class="action" id="use">AZIONE</button></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 const $=s=>document.querySelector(s);
-let scene,camera,renderer,player,bag,police,started=false,hasBag=false,complete=false,cash=0,toastTimer=0,camYaw=0,camPitch=.22,playerMixer,walkAction,runAction,idleAction,activeAnim=null;
+let scene,camera,renderer,player,bag,police,started=false,hasBag=false,complete=false,cash=0,toastTimer=0,camYaw=0,camPitch=.22,playerMixer,walkAction,runAction,idleAction,activeAnim=null,crouching=false;
 const keys={f:false,b:false,l:false,r:false,run:false},joy={x:0,y:0,active:false};
 const solids=[],clock=new THREE.Clock();
 const material=(c,rough=.85,metal=0)=>new THREE.MeshStandardMaterial({color:c,roughness:rough,metalness:metal});
@@ -107,7 +108,7 @@ function person(){
   if(idle)idleAction=playerMixer.clipAction(idle);
   if(walk)walkAction=playerMixer.clipAction(walk);
   if(run)runAction=playerMixer.clipAction(run);
-  if(idleAction)idleAction.play();
+  if(idleAction){idleAction.play();activeAnim=idleAction;}
  },undefined,e=>console.warn('Modello 3D non caricato, uso personaggio provvisorio',e));
  return root;
 }
@@ -153,24 +154,24 @@ function setup(){
  police=makePolice();police.position.set(-55,0,52);scene.add(police);
  camera.position.set(0,6,22);camera.lookAt(player.position);
  addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
- animate();
+ frame();
 }
 function collision(x,z){if(Math.abs(x)>105||Math.abs(z)>105)return true;return solids.some(b=>Math.abs(x-b.x)<b.w/2+.85&&Math.abs(z-b.z)<b.d/2+.85)}
 function useAction(){
  if(!started)return;
- if(!hasBag&&player.position.distanceTo(bag.position)<3.2){hasBag=true;scene.remove(bag);cash+=250;$('#cash strong').textContent='€ '+cash;$('#objective').textContent='OBIETTIVO · Raggiungi la zona di fuga';$('#wanted').style.display='block';toast('Obiettivo recuperato. La polizia è sulle tue tracce.');return}
- if(hasBag&&!complete&&player.position.distanceTo(new THREE.Vector3(-38,0,-36))<5){complete=true;cash+=500;$('#cash strong').textContent='€ '+cash;$('#objective').textContent='MISSIONE COMPLETATA · Esplora la città';$('#wanted').style.display='none';toast('Missione completata · Ricompensa € 500');return}
+ if(!hasBag&&player.position.distanceTo(bag.position)<3.2){hasBag=true;scene.remove(bag);cash+=250;$('#cash strong').textContent='€ '+cash;$('#objective').textContent='Scappa dalla zona e raggiungi il punto di fuga';$('#wanted').style.display='block';toast('Obiettivo recuperato. La polizia è sulle tue tracce.');return}
+ if(hasBag&&!complete&&player.position.distanceTo(new THREE.Vector3(-38,0,-36))<5){complete=true;cash+=500;$('#cash strong').textContent='€ '+cash;$('#objective').textContent='Missione completata · Città libera';$('#wanted').style.display='none';toast('Missione completata · Ricompensa € 500');return}
  toast('Non c’è nulla con cui interagire qui.');
 }
 function frame(){
  requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.04);
  if(started){
   let x=(keys.r?1:0)-(keys.l?1:0)+joy.x,y=(keys.b?1:0)-(keys.f?1:0)+joy.y;const n=Math.hypot(x,y);if(n>1){x/=n;y/=n}
-  if(n>.08){const sprint=keys.run,speed=sprint?7.2:4.2;const dx=(x*Math.cos(camYaw)-y*Math.sin(camYaw))*speed*dt,dz=(x*Math.sin(camYaw)+y*Math.cos(camYaw))*speed*dt;if(!collision(player.position.x+dx,player.position.z))player.position.x+=dx;if(!collision(player.position.x,player.position.z+dz))player.position.z+=dz;player.rotation.y=Math.atan2(dx,dz);if(playerMixer){const next=sprint?(runAction||walkAction):walkAction;if(next&&activeAnim!==next){activeAnim?.fadeOut(.16);next.reset().fadeIn(.16).play();activeAnim=next;}}}else if(playerMixer&&activeAnim!==idleAction){activeAnim?.fadeOut(.15);if(idleAction)idleAction.reset().fadeIn(.15).play();activeAnim=idleAction||null;}
-  const distance=7.2;const horizontal=Math.cos(camPitch)*distance;const target=new THREE.Vector3(player.position.x+Math.sin(camYaw)*horizontal,2.25+Math.sin(camPitch)*distance,player.position.z+Math.cos(camYaw)*horizontal);camera.position.lerp(target,.18);camera.lookAt(player.position.x,1.25,player.position.z);if(playerMixer)playerMixer.update(dt);
+  if(n>.08){const sprint=keys.run&&!crouching,speed=crouching?2.25:(sprint?7.2:4.2);const dx=(x*Math.cos(camYaw)-y*Math.sin(camYaw))*speed*dt,dz=(x*Math.sin(camYaw)+y*Math.cos(camYaw))*speed*dt;if(!collision(player.position.x+dx,player.position.z))player.position.x+=dx;if(!collision(player.position.x,player.position.z+dz))player.position.z+=dz;player.rotation.y=Math.atan2(dx,dz);if(playerMixer){const next=crouching?walkAction:(sprint?(runAction||walkAction):walkAction);if(next&&activeAnim!==next){activeAnim?.fadeOut(.16);next.reset().fadeIn(.16).play();activeAnim=next;}}}else if(playerMixer&&activeAnim!==idleAction){activeAnim?.fadeOut(.15);if(idleAction)idleAction.reset().fadeIn(.15).play();activeAnim=idleAction||null;}
+  const distance=7.2;const horizontal=Math.cos(camPitch)*distance;const cameraHeight=crouching?1.55:2.25;const target=new THREE.Vector3(player.position.x+Math.sin(camYaw)*horizontal,cameraHeight+Math.sin(camPitch)*distance,player.position.z+Math.cos(camYaw)*horizontal);camera.position.lerp(target,.18);camera.lookAt(player.position.x,crouching?.82:1.25,player.position.z);if(playerMixer)playerMixer.update(dt);
   const toBag=player.position.distanceTo(bag.position),toExit=player.position.distanceTo(new THREE.Vector3(-38,0,-36));
   if(!hasBag&&toBag<3.2){$('#hint').textContent='AZIONE · Recupera il borsone';$('#hint').style.display='block'}else if(hasBag&&!complete&&toExit<5){$('#hint').textContent='AZIONE · Completa la missione';$('#hint').style.display='block'}else $('#hint').style.display='none';
-  if(hasBag&&!complete){const dx=player.position.x-police.position.x,dz=player.position.z-police.position.z,dist=Math.hypot(dx,dz);if(dist>2.5){police.position.x+=dx/dist*2.7*dt;police.position.z+=dz/dist*2.7*dt;police.rotation.y=Math.atan2(dx,dz)}if(dist<2.5){hasBag=false;cash=Math.max(0,cash-250);$('#cash strong').textContent='€ '+cash;$('#wanted').style.display='none';$('#objective').textContent='OBIETTIVO · Recupera il borsone';police.position.set(-55,0,52);player.position.set(-3,0,12);toast('Ti hanno fermato. Riprova la missione.');}}
+  if(hasBag&&!complete){const dx=player.position.x-police.position.x,dz=player.position.z-police.position.z,dist=Math.hypot(dx,dz);if(dist>2.5){police.position.x+=dx/dist*2.7*dt;police.position.z+=dz/dist*2.7*dt;police.rotation.y=Math.atan2(dx,dz)}if(dist<2.5){hasBag=false;cash=Math.max(0,cash-250);$('#cash strong').textContent='€ '+cash;$('#wanted').style.display='none';$('#objective').textContent='Recupera il borsone e completa il colpo';police.position.set(-55,0,52);player.position.set(-3,0,12);toast('Ti hanno fermato. Riprova la missione.');}}
   const lights=police.userData.lights,blink=Math.sin(performance.now()*.012)>0;lights[0].intensity=blink?3:.2;lights[1].intensity=blink?.2:3;
  }
  renderer.render(scene,camera);
@@ -179,10 +180,10 @@ const stick=$('#stick'),nub=$('#nub');
 function joyMove(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let x=(e.clientX-cx)/46,y=(e.clientY-cy)/46;const n=Math.hypot(x,y);if(n>1){x/=n;y/=n}joy.x=x;joy.y=y;nub.style.transform='translate('+x*37+'px,'+y*37+'px)'}
 stick.addEventListener('pointerdown',e=>{joy.active=true;stick.setPointerCapture(e.pointerId);joyMove(e)});stick.addEventListener('pointermove',e=>{if(joy.active)joyMove(e)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>stick.addEventListener(ev,()=>{joy.active=false;joy.x=0;joy.y=0;nub.style.transform='translate(0,0)'}));
 function hold(id,key){const el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true;el.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,()=>keys[key]=false))}
-hold('#run','run');$('#use').addEventListener('pointerdown',e=>{e.preventDefault();useAction()});
+hold('#run','run');$('#crouch').addEventListener('pointerdown',e=>{e.preventDefault();crouching=!crouching;$('#crouch').textContent=crouching?'IN PIEDI':'ACCOV.';$('#crouch').style.filter=crouching?'brightness(1.35)':'none';toast(crouching?'Ti stai muovendo accovacciato':'Sei in piedi')});$('#use').addEventListener('pointerdown',e=>{e.preventDefault();useAction()});
 let lookId=null,lastX=0,lastY=0;const look=$('#look');look.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;lookId=e.pointerId;lastX=e.clientX;lastY=e.clientY;look.setPointerCapture(e.pointerId)});look.addEventListener('pointermove',e=>{if(lookId!==e.pointerId)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;camYaw-=dx*.009;camPitch=Math.max(-.18,Math.min(.72,camPitch+dy*.006));lastX=e.clientX;lastY=e.clientY});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>look.addEventListener(ev,()=>lookId=null));
-document.addEventListener('keydown',e=>{if(['w','ArrowUp'].includes(e.key))keys.f=true;if(['s','ArrowDown'].includes(e.key))keys.b=true;if(['a','ArrowLeft'].includes(e.key))keys.l=true;if(['d','ArrowRight'].includes(e.key))keys.r=true;if(e.key==='Shift')keys.run=true;if(e.key==='e'||e.key===' ')useAction()});
-document.addEventListener('keyup',e=>{if(['w','ArrowUp'].includes(e.key))keys.f=false;if(['s','ArrowDown'].includes(e.key))keys.b=false;if(['a','ArrowLeft'].includes(e.key))keys.l=false;if(['d','ArrowRight'].includes(e.key))keys.r=false;if(e.key==='Shift')keys.run=false});
+document.addEventListener('keydown',e=>{if(['w','ArrowUp'].includes(e.key))keys.f=true;if(['s','ArrowDown'].includes(e.key))keys.b=true;if(['a','ArrowLeft'].includes(e.key))keys.l=true;if(['d','ArrowRight'].includes(e.key))keys.r=true;if(e.key==='Shift')keys.run=true;if(e.key==='Control')crouching=true;if(e.key==='e'||e.key===' ')useAction()});
+document.addEventListener('keyup',e=>{if(['w','ArrowUp'].includes(e.key))keys.f=false;if(['s','ArrowDown'].includes(e.key))keys.b=false;if(['a','ArrowLeft'].includes(e.key))keys.l=false;if(['d','ArrowRight'].includes(e.key))keys.r=false;if(e.key==='Shift')keys.run=false;if(e.key==='Control')crouching=false});
 $('#start').addEventListener('click',()=>{started=true;$('#intro').style.display='none';$('#hud').style.display='block';});
 try{setup()}catch(e){console.error(e);toast('Errore di caricamento: '+e.message)}
 </script></body></html>
