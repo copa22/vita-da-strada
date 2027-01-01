@@ -41,6 +41,7 @@ function init(){
  for(let z=70;z>-390;z-=12)block(scene,.16,.03,5,0,.08,z,mat(0xe4dfc8));
  const facadeColors=[0xc4a783,0xb7a18a,0xd1c2a8,0xd5b98f,0xa9a18c];
  for(const side of [-1,1])for(let z=55;z>-390;z-=24){
+  if(z<30&&z>-20) continue; // lascia libera l'area della piazza
   const h=8+Math.random()*9,w=7+Math.random()*4,x=side*(14+Math.random()*3);
   const house=block(scene,w,h,w,x,h/2,z,mat(facadeColors[Math.floor(Math.random()*facadeColors.length)]));
   house.rotation.y=(Math.random()-.5)*.12;
@@ -61,10 +62,73 @@ function init(){
  }
  // Small trees and shrubs give the roadside depth
  for(const side of [-1,1])for(let z=45;z>-380;z-=38){
+  if(z<22&&z>-22) continue;
   const x=side*(9+Math.random()*2);
   const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.25,2,7),mat(0x65452d));trunk.position.set(x,1,z);scene.add(trunk);
   const crown=new THREE.Mesh(new THREE.SphereGeometry(1.35,9,8),mat(0x456b42));crown.position.set(x,2.8,z);scene.add(crown);
  }
+
+ // PIAZZA DUCA D'AOSTA — prima ricostruzione giocabile, basata sulla rete stradale reale.
+ // La forma è una prima approssimazione in scala di gioco; i collegamenti prendono i nomi OSM.
+ block(scene,38,.16,34,0,.025,0,mat(0x77746b));
+ // Fasce di pavimentazione e bordi della piazza
+ for(let x=-16;x<=16;x+=4) block(scene,.09,.025,32,x,.12,0,mat(0xb6ad9a));
+ for(let z=-14;z<=14;z+=4) block(scene,36,.025,.09,0,.12,z,mat(0xb6ad9a));
+ // Accessi stradali che confluiscono nella piazza
+ block(scene,10,.14,35,0,.015,-34,mat(0x34383b));
+ block(scene,10,.14,35,0,.015,34,mat(0x34383b));
+ block(scene,35,.14,9,-35,.015,0,mat(0x34383b));
+ block(scene,35,.14,9,35,.015,0,mat(0x34383b));
+ // Edifici perimetrali in pietra e intonaco chiaro, con botteghe al piano strada
+ const piazzaStone=mat(0xbba98e),piazzaCream=mat(0xd5c4a4),piazzaRoof=mat(0x795442),shopGlass=mat(0x344c56);
+ function piazzaBuilding(x,z,w,h,d,shop=false){
+   block(scene,w,h,d,x,h/2,z,piazzaStone);
+   block(scene,w+.35,.35,d+.35,x,h+.16,z,piazzaRoof);
+   if(shop){
+     block(scene,w*.58,2.1,.14,x,h>6?1.35:1,z+d/2+.09,shopGlass);
+     block(scene,w*.62,.16,.22,x,2.45,z+d/2+.16,piazzaCream);
+     block(scene,w*.72,.18,.3,x,3.05,z+d/2+.2,mat(0x8a3026));
+   }else{
+     for(let level=3;level<h-1;level+=3){
+       for(let dx of [-w*.24,w*.24]) block(scene,1.15,1.45,.12,x+dx,level,z+d/2+.08,shopGlass);
+     }
+     block(scene,1.3,2.4,.15,x,h>7?1.2:1,z+d/2+.09,mat(0x594638));
+   }
+ }
+ piazzaBuilding(-22,-7,8,8,10,true);
+ piazzaBuilding(22,-7,8,9,10,true);
+ piazzaBuilding(-22,10,8,7,9,false);
+ piazzaBuilding(22,10,8,8,9,false);
+ // Chiesa di Santa Maria del Carmine: punto di riferimento vicino alla piazza, sul lato di Via Umberto Primo.
+ block(scene, -0.01+1, .2, .2, -1, .2, -1, mat(0xffffff)); // riferimento neutro del piano
+ block(scene,12,8,9,-24,4,-31,mat(0xc9b99c));
+ block(scene,13,.5,10,-24,8.2,-31,mat(0x76513d));
+ block(scene,3.2,5,.35,-24,3.1,-26.35,mat(0x806044));
+ block(scene,2.1,2.5,.18,-24,4.7,-26.58,mat(0x344c56));
+ block(scene,2.2,2.2,.3,-24,9.4,-31,mat(0xc9b99c));
+ const churchCross=block(scene,.22,1.4,.22,-24,10.8,-31,mat(0x6e5540));
+ // Piccoli lampioni e panchine della piazza
+ for(const x of [-14,14]) for(const z of [-11,11]){
+   const post=new THREE.Mesh(new THREE.CylinderGeometry(.07,.1,3.4,8),mat(0x303536));post.position.set(x,1.7,z);scene.add(post);
+   const lamp=new THREE.Mesh(new THREE.SphereGeometry(.2,8,8),new THREE.MeshStandardMaterial({color:0xffe6a1,emissive:0x55401b}));lamp.position.set(x,3.45,z);scene.add(lamp);
+ }
+ for(const z of [-7,7]){
+   block(scene,2.4,.25,.55,-9,.45,z,mat(0x6a4934));
+   block(scene,2.4,.25,.55,9,.45,z,mat(0x6a4934));
+ }
+ // Cartelli con i nomi delle vie effettivamente collegate alla piazza
+ function streetSign(label,x,z,rotation=0){
+   const board=block(scene,4.8,.72,.12,x,2.5,z,mat(0x244b3b));board.rotation.y=rotation;
+   const canvas=document.createElement('canvas');canvas.width=512;canvas.height=96;
+   const ctx=canvas.getContext('2d');ctx.fillStyle='#244b3b';ctx.fillRect(0,0,512,96);
+   ctx.fillStyle='#fff';ctx.font='bold 34px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,256,48);
+   const tex=new THREE.CanvasTexture(canvas);const sign=new THREE.Mesh(new THREE.PlaneGeometry(4.8,.72),new THREE.MeshBasicMaterial({map:tex}));sign.position.set(x,2.5,z+.08);sign.rotation.y=rotation;scene.add(sign);
+ }
+ streetSign('VIA UMBERTO I',0, -17);
+ streetSign('CORSO VITTORIO EMANUELE',0,17,Math.PI);
+ streetSign('VIA LEONE GARGANICO',-17,0,Math.PI/2);
+ streetSign('VIA CARLO DI DURAZZO',17,0,-Math.PI/2);
+
  car=new THREE.Group();const red=mat(0xb72d25),glass=mat(0x263e4b),rubber=mat(0x151515),chrome=mat(0xccccbd);
  block(car,2.05,.65,3.55,0,.78,0,red);block(car,1.72,.7,1.75,0,1.42,-.15,red);block(car,1.55,.52,1.58,0,1.47,-.15,glass);
  for(const x of [-1,1])for(const z of [-1.12,1.12]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.39,.39,.2,18),rubber);wheel.rotation.z=Math.PI/2;wheel.position.set(x*1.03,.42,z);car.add(wheel)}
