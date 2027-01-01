@@ -51,7 +51,7 @@ h1{font-size:clamp(39px,10vw,56px);line-height:.9;letter-spacing:-2px;margin:0;f
 <div id="mobile"><div id="stick"><div id="nub"></div></div><div id="look"></div><div class="actions"><button class="action" id="run">CORRI</button><button class="action" id="crouch">ACCOV.</button><button class="action" id="use">AZIONE</button></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 const $=s=>document.querySelector(s);
 let scene,camera,renderer,player,bag,police,started=false,hasBag=false,complete=false,cash=0,toastTimer=0,camYaw=0,camPitch=.22,playerMixer,walkAction,runAction,idleAction,activeAnim=null,crouching=false;
 const keys={f:false,b:false,l:false,r:false,run:false},joy={x:0,y:0,active:false};
@@ -173,6 +173,15 @@ hold('#run','run');$('#crouch').addEventListener('pointerdown',e=>{e.preventDefa
 let lookId=null,lastX=0,lastY=0;const look=$('#look');look.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;lookId=e.pointerId;lastX=e.clientX;lastY=e.clientY;look.setPointerCapture(e.pointerId)});look.addEventListener('pointermove',e=>{if(lookId!==e.pointerId)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;camYaw-=dx*.009;camPitch=Math.max(-.18,Math.min(.72,camPitch+dy*.006));lastX=e.clientX;lastY=e.clientY});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>look.addEventListener(ev,()=>lookId=null));
 document.addEventListener('keydown',e=>{if(['w','ArrowUp'].includes(e.key))keys.f=true;if(['s','ArrowDown'].includes(e.key))keys.b=true;if(['a','ArrowLeft'].includes(e.key))keys.l=true;if(['d','ArrowRight'].includes(e.key))keys.r=true;if(e.key==='Shift')keys.run=true;if(e.key==='Control')crouching=true;if(e.key==='e'||e.key===' ')useAction()});
 document.addEventListener('keyup',e=>{if(['w','ArrowUp'].includes(e.key))keys.f=false;if(['s','ArrowDown'].includes(e.key))keys.b=false;if(['a','ArrowLeft'].includes(e.key))keys.l=false;if(['d','ArrowRight'].includes(e.key))keys.r=false;if(e.key==='Shift')keys.run=false;if(e.key==='Control')crouching=false});
-$('#start').addEventListener('click',()=>{started=true;$('#intro').style.display='none';$('#hud').style.display='block';});
+window.__startGame=()=>{started=true;$('#intro').style.display='none';$('#hud').style.display='block';};
 try{setup()}catch(e){console.error(e);toast('Errore di caricamento: '+e.message)}
+</script>
+<script>
+document.getElementById('start').addEventListener('click',function(){
+  if(typeof window.__startGame==='function'){window.__startGame();return;}
+  document.getElementById('intro').style.display='none';
+  var box=document.getElementById('toast');
+  box.textContent='Il motore 3D non si è caricato. Ricarica la pagina tra qualche secondo.';
+  box.style.display='block';
+});
 </script></body></html>
