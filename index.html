@@ -3,296 +3,41 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#111820">
+<meta name="theme-color" content="#111a20">
 <title>VITA DA LADRO — Nova Vela</title>
-<style>
-:root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#111820;font-family:Inter,system-ui,-apple-system,sans-serif;touch-action:none}canvas{display:block}
-#intro{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 50% 30%,#33434b 0,#111820 65%,#080d12 100%)}
-.panel{width:min(440px,94vw);padding:28px 23px;text-align:left;border:1px solid #ffffff24;border-radius:22px;background:linear-gradient(145deg,#202b32f5,#10171df5);box-shadow:0 24px 80px #000b;color:#fff}
-.eyebrow{font-size:10px;letter-spacing:3px;color:#e5ad62;font-weight:850;margin-bottom:12px}
-h1{font-size:clamp(39px,10vw,56px);line-height:.9;letter-spacing:-2px;margin:0;font-weight:950}
-.sub{color:#d8dfe1;margin:15px 0 20px;font-size:13px;line-height:1.55}
-.meta{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}.meta span{font-size:10px;letter-spacing:.7px;border:1px solid #ffffff24;border-radius:20px;padding:6px 9px;color:#d4dadd}
-.start{width:100%;border:0;border-radius:12px;background:#d99a4a;color:#17191a;font-size:15px;font-weight:950;letter-spacing:1px;padding:16px 18px}
-.note{font-size:10px;color:#849198;text-align:center;margin:13px 0 0}
-#hud{display:none;position:fixed;z-index:3;top:max(13px,env(safe-area-inset-top));left:13px;right:13px;pointer-events:none;color:#fff;text-shadow:0 2px 7px #000b}
-#topbar{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
-#brandbox{padding:9px 12px;border:1px solid #ffffff25;border-radius:13px;background:linear-gradient(135deg,#101820eF,#18242bdc);box-shadow:0 7px 22px #0005}
-#brand{font-size:10px;letter-spacing:2.1px;color:#efbd78;font-weight:950}
-#district{font-size:8px;letter-spacing:1.6px;color:#b9c3c6;margin-top:3px}
-#cash{min-width:106px;text-align:right;padding:8px 12px;border:1px solid #d5aa6b55;border-radius:13px;background:linear-gradient(135deg,#17221feF,#111a1edc);box-shadow:0 7px 22px #0005}
-#cash small{display:block;font-size:8px;letter-spacing:1.6px;color:#b9c4bd;font-weight:800}
-#cash strong{display:block;font-size:19px;line-height:1.25;color:#f5c77f;font-weight:950;letter-spacing:.3px}
-#missionbar{margin-top:9px;max-width:min(330px,78vw);padding:9px 12px;border-left:3px solid #e3a65c;border-radius:5px 12px 12px 5px;background:#101820dc;box-shadow:0 6px 18px #0004}
-#missionbar small{display:block;font-size:8px;letter-spacing:1.6px;color:#e5b16e;font-weight:900;margin-bottom:3px}
-#objective{font-size:11px;font-weight:800;line-height:1.35;color:#f2f3f1}
-#wanted{display:none;margin-top:7px;width:max-content;padding:6px 9px;border:1px solid #ff675b66;border-radius:8px;background:#2b1418dc;color:#ff8c7d;font-size:10px;font-weight:950;letter-spacing:1.6px}
-#hint{display:none;position:fixed;z-index:5;bottom:calc(157px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);white-space:nowrap;max-width:84%;background:#111b22ed;border:1px solid #e5b16e8a;border-radius:12px;padding:10px 15px;color:#fff;font-size:11px;font-weight:850;box-shadow:0 8px 25px #0008}
-#toast{display:none;position:fixed;z-index:8;top:23%;left:50%;transform:translateX(-50%);background:#121b22f5;border:1px solid #e3aa5b88;border-radius:13px;padding:13px 17px;color:#fff;font-size:12px;font-weight:850;text-align:center;max-width:85%;box-shadow:0 12px 34px #0009}
-#mobile{display:none;position:fixed;inset:0;z-index:4;pointer-events:none}
-#stick{position:absolute;left:17px;bottom:calc(20px + env(safe-area-inset-bottom));width:142px;height:142px;border-radius:50%;background:radial-gradient(circle,#26343dbb,#101820a8);border:1px solid #ffffff48;box-shadow:0 8px 28px #0006,inset 0 0 20px #ffffff0b;pointer-events:auto;touch-action:none;backdrop-filter:blur(7px)}
-#stick:after{content:"MOVIMENTO";position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:7px;letter-spacing:1.6px;color:#c4cdd0;font-weight:900}
-#nub{position:absolute;left:43px;top:43px;width:54px;height:54px;border-radius:50%;background:linear-gradient(145deg,#f3f4f0,#9ba7a8);border:1px solid #fff;box-shadow:0 4px 15px #0009,inset 0 1px 3px #fff}
-.actions{position:absolute;right:16px;bottom:calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:12px;pointer-events:auto}
-.action{width:76px;height:65px;border:1px solid #ffffff55;border-radius:20px;background:linear-gradient(145deg,#24323cE8,#111b24ed);color:white;font-size:10px;font-weight:950;letter-spacing:1px;touch-action:none;box-shadow:0 7px 22px #0008,inset 0 1px 0 #ffffff20;backdrop-filter:blur(8px)}
-#run{border-color:#e4a95c99;background:linear-gradient(145deg,#b87936ed,#57371feF)}
-#use{width:82px;height:70px;border-color:#72c99b99;background:linear-gradient(145deg,#32865bed,#174c3bed)}
-.action:active{transform:scale(.94);filter:brightness(1.2)}
-#crouch{background:linear-gradient(145deg,#46545beF,#202a31ed);border-color:#b9c9d099}
-#look{position:absolute;right:0;top:0;width:58%;height:100%;pointer-events:auto;touch-action:none;cursor:grab}#look:after{content:'TRASCINA PER GUARDARE';position:absolute;right:102px;bottom:calc(27px + env(safe-area-inset-bottom));font-size:7px;letter-spacing:1.2px;color:#ffffff70;text-shadow:0 2px 5px #000;pointer-events:none}#look.dragging{cursor:grabbing}
-@media(pointer:coarse){#mobile{display:block}}
-@media(max-width:390px){#stick{width:126px;height:126px}#nub{left:37px;top:37px;width:50px;height:50px}.actions{right:12px}.action{width:68px;height:59px}}
-#missionbar{max-width:min(300px,72vw);margin-top:12px;padding:12px 14px 13px 15px;border:1px solid #ffffff22;border-left:3px solid #e8ad61;border-radius:4px 13px 13px 4px;background:linear-gradient(120deg,#101820ed,#17232bdc);backdrop-filter:blur(10px)}
-#missionbar small{font-size:8px;letter-spacing:1.8px;color:#e8ad61}
-#objective{font-size:12px;line-height:1.4;margin-top:3px}
-#radarWrap{display:none;position:fixed;z-index:3;left:14px;bottom:calc(170px + env(safe-area-inset-bottom));width:88px;height:88px;border-radius:50%;overflow:hidden;border:3px solid #d8d9d4;background:#10171de8;box-shadow:0 6px 24px #0009;pointer-events:none}
-#radar{width:100%;height:100%;display:block}
-#radarLabel{display:none}
-#mobile .actions{gap:9px}
-.action{width:68px;height:58px;border-radius:50%;font-size:9px;letter-spacing:.5px}
-#run{width:74px;height:74px;border-radius:50%;font-size:10px}
-#use{width:82px;height:82px;border-radius:50%;font-size:10px}
-#crouch{width:62px;height:62px;border-radius:50%}
-#stick{width:132px;height:132px;background:radial-gradient(circle,#33414bcc,#101820bb);border:1px solid #ffffff55;touch-action:none;user-select:none}
-#nub{left:40px;top:40px;width:50px;height:50px;background:linear-gradient(145deg,#e7eceb,#7c8b8d);pointer-events:none;will-change:transform}
-@media(max-width:390px){#radarWrap{width:82px;height:82px;bottom:calc(155px + env(safe-area-inset-bottom));left:12px}#stick{width:116px;height:116px}#nub{left:35px;top:35px;width:46px;height:46px}#run{width:66px;height:66px}#use{width:72px;height:72px}#crouch{width:56px;height:56px}}
-</style>
+<link rel="stylesheet" href="./styles.css?v=3">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
-<div id="intro"><div class="panel"><div class="eyebrow">UN OPEN WORLD CRIMINALE</div><h1>VITA DA<br>LADRO</h1><div class="sub">NOVA VELA — una città che non dorme mai.<br>Esplora le strade, trova il tuo obiettivo e preparati a sparire.</div><div class="meta"><span>3D THIRD PERSON</span><span>MOBILE FIRST</span><span>FREE ROAM</span></div><button class="start" id="start">ENTRA NELLA CITTÀ</button><div class="note">PROTOTIPO DI SVILUPPO · VERSIONE 0.2</div></div></div>
-<div id="hud"><div id="topbar"><div id="brandbox"><div id="brand">VITA DA LADRO</div><div id="district">NOVA VELA · CENTRO</div></div><div id="cash"><small>CONTANTI</small><strong>€ 0</strong></div></div><div id="missionbar"><small>OBIETTIVO ATTUALE</small><div id="objective">Raggiungi il borsone</div></div><div id="wanted">RICERCATO &nbsp; ★☆☆</div></div>
-<div id="radarWrap"><canvas id="radar" width="220" height="220"></canvas><div id="radarLabel">NOVA VELA · GPS</div></div><div id="hint"></div><div id="toast"></div>
-<div id="mobile"><div id="stick"><div id="nub"></div></div><div id="look"></div><div class="actions"><button class="action" id="run">CORRI</button><button class="action" id="crouch">ACCOV.</button><button class="action" id="use">AZIONE</button></div></div>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
-<script type="module">
-import * as THREE from 'three';
-const $=s=>document.querySelector(s);
-let scene,camera,renderer,player,bag,police,started=false,hasBag=false,complete=false,cash=0,toastTimer=0,camYaw=0,camPitch=.22,crouching=false,moveBlend=0,crouchBlend=0,gameTime=0;
-const keys={f:false,b:false,l:false,r:false,run:false},joy={x:0,y:0,active:false};
-const solids=[],obstacles=[],clock=new THREE.Clock();
-const material=(c,rough=.85,metal=0)=>new THREE.MeshStandardMaterial({color:c,roughness:rough,metalness:metal});
-function cube(parent,w,h,d,x,y,z,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);parent.add(o);return o}
-function toast(t){const el=$('#toast');el.textContent=t;el.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.display='none',2300)}
-function addBuilding(x,z,w,d,h,facade,seed){
- const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const wall=material(facade),glass=material(0x263e4d,.35,.15),trim=material(0xd0c2a8),roof=material(0x30363a);
- cube(g,w,h,d,0,h/2,0,wall);cube(g,w+.35,.24,d+.35,0,h+.12,0,roof);
- const cols=Math.max(2,Math.floor(w/2.5)),rows=Math.max(2,Math.floor((h-2)/2.8));
- for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
-  const xx=-w/2+(col+.5)*w/cols, yy=2+row*2.7;
-  if((seed+row*7+col*3)%9===0)continue;
-  cube(g,.82,1.15,.09,xx,yy,d/2+.055,glass);
-  cube(g,.91,.075,.12,xx,yy+.62,d/2+.09,trim);
-  if((seed+row+col)%4===0)cube(g,.78,.045,.1,xx,yy-.6,d/2+.08,trim);
- }
- // piano terra con ingresso e insegna neutra
- cube(g,1.18,2.25,.12,0,1.12,d/2+.08,material(0x4c3b30));
- if(seed%3===0){cube(g,w*.56,.16,.22,0,2.55,d/2+.1,material(0x8c4e35));}
- // Cornicioni, balconcini e dettagli di facciata per rompere l'effetto scatola.
- for(let row=0;row<Math.min(3,rows);row++)for(let col=0;col<cols;col++){if((seed+row+col)%3!==0)continue;const xx=-w/2+(col+.5)*w/cols,yy=2+row*2.7;cube(g,1.05,.11,.62,xx,yy-.67,d/2+.24,trim);cube(g,1.05,.07,.07,xx,yy-.31,d/2+.52,trim);}
- cube(g,w+.5,.12,d+.5,0,3.1,0,trim);
- solids.push({x,z,w,d});
-}
-function lamp(x,z){
- obstacles.push({x,z,r:.48});
- const iron=material(0x252b30,.45,.65);const p=new THREE.Mesh(new THREE.CylinderGeometry(.055,.085,4,8),iron);p.position.set(x,2,z);scene.add(p);
- cube(scene,.8,.075,.12,x+.3,3.83,z,iron);
- const bulb=new THREE.Mesh(new THREE.SphereGeometry(.16,8,8),new THREE.MeshStandardMaterial({color:0xffd69a,emissive:0xffa43a,emissiveIntensity:1.25}));bulb.position.set(x+.6,3.72,z);scene.add(bulb);
- const light=new THREE.PointLight(0xffbb72,1.0,10);light.position.set(x+.6,3.5,z);scene.add(light);
-}
-function tree(x,z,scale=1){
- obstacles.push({x,z,r:.72*scale});
- const trunk=material(0x59402d),leaves=material(0x354f3e);
- const t=new THREE.Mesh(new THREE.CylinderGeometry(.16*scale,.22*scale,1.8*scale,7),trunk);t.position.set(x,.9*scale,z);scene.add(t);
- for(let i=0;i<3;i++){const crown=new THREE.Mesh(new THREE.IcosahedronGeometry((.75-i*.08)*scale,1),leaves);crown.position.set(x+(i-1)*.25*scale,1.8*scale+i*.27*scale,z);scene.add(crown)}
-}
-function person(){
- const root=new THREE.Group();
- const skin=material(0xb77e5b,.78),hair=material(0x171719),jacket=material(0x263744),jacketHi=material(0x344c5a),pants=material(0x202a35),shoe=material(0x111519),sole=material(0x777b79);
- // Corpo costruito a segmenti articolati: busto, braccia, cosce e stinchi.
- const torso=new THREE.Group();torso.position.set(0,.92,0);root.add(torso);
- const body=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.62,6,12),jacket);body.position.y=.36;torso.add(body);
- const chest=new THREE.Mesh(new THREE.BoxGeometry(.52,.46,.32),jacketHi);chest.position.set(0,.5,.015);torso.add(chest);
- const neck=new THREE.Mesh(new THREE.CylinderGeometry(.105,.12,.18,12),skin);neck.position.y=.85;torso.add(neck);
- const head=new THREE.Mesh(new THREE.SphereGeometry(.235,20,16),skin);head.scale.set(1,.98,.92);head.position.set(0,1.06,0);torso.add(head);
- const haircap=new THREE.Mesh(new THREE.SphereGeometry(.24,16,10,0,Math.PI*2,0,Math.PI*.52),hair);haircap.position.set(0,1.115,-.012);torso.add(haircap);
- const fringe=new THREE.Mesh(new THREE.BoxGeometry(.34,.075,.19),hair);fringe.position.set(0,1.20,.13);torso.add(fringe);
- const armL=new THREE.Group(),armR=new THREE.Group();armL.position.set(-.39,.65,0);armR.position.set(.39,.65,0);torso.add(armL,armR);
- for(const g of [armL,armR]){
-  const upper=new THREE.Mesh(new THREE.CapsuleGeometry(.115,.42,5,10),jacket);upper.position.y=-.25;g.add(upper);
-  const elbow=new THREE.Mesh(new THREE.SphereGeometry(.11,12,10),jacketHi);elbow.position.y=-.49;g.add(elbow);
-  const forearm=new THREE.Mesh(new THREE.CapsuleGeometry(.095,.28,5,9),jacket);forearm.position.y=-.64;g.add(forearm);
-  const hand=new THREE.Mesh(new THREE.SphereGeometry(.105,12,10),skin);hand.position.y=-.84;g.add(hand);
- }
- const legL=new THREE.Group(),legR=new THREE.Group();legL.position.set(-.19,.88,0);legR.position.set(.19,.88,0);root.add(legL,legR);
- const shinL=new THREE.Group(),shinR=new THREE.Group();shinL.position.y=-.52;shinR.position.y=-.52;legL.add(shinL);legR.add(shinR);
- for(const [hip,shin] of [[legL,shinL],[legR,shinR]]){
-  const thigh=new THREE.Mesh(new THREE.CapsuleGeometry(.145,.39,6,10),pants);thigh.position.y=-.25;hip.add(thigh);
-  const knee=new THREE.Mesh(new THREE.SphereGeometry(.14,14,12),pants);knee.position.y=-.51;hip.add(knee);
-  const calf=new THREE.Mesh(new THREE.CapsuleGeometry(.115,.34,6,10),pants);calf.position.y=-.22;shin.add(calf);
-  const ankle=new THREE.Mesh(new THREE.SphereGeometry(.105,12,10),shoe);ankle.position.y=-.42;shin.add(ankle);
-  const boot=new THREE.Mesh(new THREE.BoxGeometry(.27,.18,.43),shoe);boot.position.set(0,-.47,.10);shin.add(boot);
-  const soleMesh=new THREE.Mesh(new THREE.BoxGeometry(.28,.045,.44),sole);soleMesh.position.set(0,-.57,.10);shin.add(soleMesh);
- }
- root.userData.parts={armL,armR,legL,legR,shinL,shinR,torso};return root;
-}
-function makePolice(){
- const g=new THREE.Group(),dark=material(0x111a22,.55,.3),blue=material(0x1e3854,.5,.2),glass=material(0x78909a,.3);
- cube(g,1.9,.62,3.65,0,.68,0,dark);cube(g,1.5,.65,1.7,0,1.28,-.12,blue);cube(g,1.34,.4,1.52,0,1.33,-.12,glass);
- for(const x of [-.96,.96])for(const z of [-1.12,1.12]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.31,.31,.17,14),material(0x090b0e));w.rotation.z=Math.PI/2;w.position.set(x,.34,z);g.add(w)}
- const r=new THREE.PointLight(0xff2222,2,7);r.position.set(-.35,1.75,0);g.add(r);const b=new THREE.PointLight(0x2266ff,2,7);b.position.set(.35,1.75,0);g.add(b);g.userData.lights=[r,b];return g;
-}
-function makeBag(){const g=new THREE.Group(),cloth=material(0x252d2a);cube(g,1.1,.55,.58,0,.36,0,cloth);const handle=new THREE.Mesh(new THREE.TorusGeometry(.24,.055,7,14,Math.PI),material(0x111515));handle.rotation.x=Math.PI/2;handle.position.y=.66;g.add(handle);return g}
-function setup(){
- scene=new THREE.Scene();scene.background=new THREE.Color(0x788993);scene.fog=new THREE.Fog(0x788993,72,190);
- camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,300);
- renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(renderer.domElement);
- scene.add(new THREE.HemisphereLight(0xd9e8f4,0x4a5147,1.65));
- const sun=new THREE.DirectionalLight(0xffd7aa,2.2);sun.position.set(-35,55,25);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-55;sun.shadow.camera.right=55;sun.shadow.camera.top=55;sun.shadow.camera.bottom=-55;scene.add(sun);
- const ground=new THREE.Mesh(new THREE.PlaneGeometry(240,240),material(0x59644f));ground.rotation.x=-Math.PI/2;ground.position.y=-.14;ground.receiveShadow=true;scene.add(ground);
- // Nova Vela: isolati regolari, boulevard e piazzette di una città immaginaria.
- for(let z=-96;z<=96;z+=48){cube(scene,220,.12,12,0,0,z,material(0x303438));cube(scene,220,.12,1.2,0,.02,z-6.7,material(0xaaa18e));cube(scene,220,.12,1.2,0,.02,z+6.7,material(0xaaa18e));}
- for(let x=-96;x<=96;x+=48){cube(scene,12,.12,220,x,0,0,material(0x303438));cube(scene,1.2,.12,220,x-6.7,.02,0,material(0xaaa18e));cube(scene,1.2,.12,220,x+6.7,.02,0,material(0xaaa18e));}
- // Segnaletica stradale: linee di corsia, attraversamenti e stop.
- const roadPaint=material(0xd8d4c6,.9),roadYellow=material(0xd4ad55,.9);
- for(let z=-96;z<=96;z+=48){for(let x=-100;x<100;x+=8)cube(scene,3.2,.025,.11,x,.085,z,roadPaint);for(const x of [-6.1,6.1])for(let q=-4;q<=4;q++)cube(scene,.72,.035,.28,x,.09,z+q*.62,roadPaint);}
- for(let x=-96;x<=96;x+=48){for(let z=-100;z<100;z+=8)cube(scene,.11,.025,3.2,x,.085,z,roadPaint);for(const z of [-6.1,6.1])for(let q=-4;q<=4;q++)cube(scene,.28,.035,.72,x+q*.62,.09,z,roadPaint);}
- // Marciapiedi con cordoli continui lungo gli isolati.
- for(let z=-96;z<=96;z+=48)for(const side of [-1,1])cube(scene,220,.18,.28,0,.13,z+side*7.35,material(0xaaa69a));
- for(let x=-96;x<=96;x+=48)for(const side of [-1,1])cube(scene,.28,.18,220,x+side*7.35,.13,0,material(0xaaa69a));
- const colors=[0xb7a18d,0xc8b69b,0x9daba9,0xc2a78b,0x8c9898,0xd0c1a8];
- let seed=1;for(let x=-72;x<=72;x+=24)for(let z=-72;z<=72;z+=24){if(Math.abs(x)<18&&Math.abs(z)<18)continue;const h=9+((seed*7)%11);addBuilding(x,z,12,12,h,colors[seed%colors.length],seed++);}
- // Piazza centrale con aiuole, panchine e arredo urbano.
- cube(scene,28,.16,28,0,.04,0,material(0x89877e));
- for(let q=-10;q<=10;q+=4){cube(scene,.06,.02,24,q,.14,0,material(0xbdb4a2));cube(scene,24,.02,.06,0,.14,q,material(0xbdb4a2))}
- for(const x of [-12,12])for(const z of [-12,12])lamp(x,z);
- for(const x of [-9,9]){const planter=new THREE.Mesh(new THREE.CylinderGeometry(1.3,1.4,.5,12),material(0x666a61));planter.position.set(x,.3,0);scene.add(planter);tree(x,0,.65)}
- for(let z=-88;z<=88;z+=24){tree(-9,z,.8);tree(9,z,.8);lamp(-7,z+8);lamp(7,z+8)}
- // Auto parcheggiate, per dare scala e vita alla strada.
- function parkedCar(x,z,color,rot=0){const g=new THREE.Group();cube(g,1.8,.58,3.5,0,.62,0,material(color,.55,.2));cube(g,1.45,.62,1.7,0,1.18,-.12,material(0x354c58,.35,.15));for(const xx of [-.92,.92])for(const zz of [-1.1,1.1]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.16,12),material(0x111));w.rotation.z=Math.PI/2;w.position.set(xx,.3,zz);g.add(w)}g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);obstacles.push({x,z,r:1.35})}
- parkedCar(-16,18,0x6a3330);parkedCar(17,-18,0x283f50,Math.PI);parkedCar(-18,-28,0x77756a,Math.PI/2);
- player=person();player.position.set(-3,0,12);player.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(player);
- bag=makeBag();bag.position.set(13,0,-12);scene.add(bag);
- // Zona di fuga visibile
- const ring=new THREE.Mesh(new THREE.RingGeometry(3,3.6,40),new THREE.MeshBasicMaterial({color:0x5de69b,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.set(-38,.14,-36);scene.add(ring);
- police=makePolice();police.position.set(-55,0,52);scene.add(police);
- camera.position.set(0,6,22);camera.lookAt(player.position);
- addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
- frame();
-}
-function collision(x,z){
- if(Math.abs(x)>105||Math.abs(z)>105)return true;
- if(solids.some(b=>Math.abs(x-b.x)<b.w/2+.85&&Math.abs(z-b.z)<b.d/2+.85))return true;
- return obstacles.some(o=>Math.hypot(x-o.x,z-o.z)<o.r+.48);
-}
-function useAction(){
- if(!started)return;
- if(!hasBag&&player.position.distanceTo(bag.position)<3.2){hasBag=true;scene.remove(bag);cash+=250;$('#cash strong').textContent='€ '+cash;$('#objective').textContent='Scappa dalla zona e raggiungi il punto di fuga';$('#missionbar small').textContent='MISSIONE · FUGA';$('#wanted').style.display='block';toast('Obiettivo recuperato. La polizia è sulle tue tracce.');return}
- if(hasBag&&!complete&&player.position.distanceTo(new THREE.Vector3(-38,0,-36))<5){complete=true;cash+=500;$('#cash strong').textContent='€ '+cash;$('#objective').textContent='Missione completata · Città libera';$('#missionbar small').textContent='MISSIONE COMPLETATA';$('#wanted').style.display='none';toast('Missione completata · Ricompensa € 500');return}
- toast('Non c’è nulla con cui interagire qui.');
-}
-function drawRadar(){
- const cv=$('#radar');if(!cv)return;
- const ctx=cv.getContext('2d'),w=220,h=220,cx=110,cy=110,scale=1.35;
- ctx.clearRect(0,0,w,h);
- ctx.save();ctx.beginPath();ctx.arc(cx,cy,108,0,Math.PI*2);ctx.clip();
- ctx.fillStyle='#18232a';ctx.fillRect(0,0,w,h);
- // Mappa sempre orientata a nord: ruota soltanto la freccia del giocatore.
- const px=player.position.x,pz=player.position.z;
- ctx.strokeStyle='#687176';ctx.lineWidth=11;
- for(let q=-160;q<=160;q+=48){
-  const rz=(q-pz)*scale,rx=(q-px)*scale;
-  if(Math.abs(rz)<115){ctx.beginPath();ctx.moveTo(0,cy+rz);ctx.lineTo(w,cy+rz);ctx.stroke()}
-  if(Math.abs(rx)<115){ctx.beginPath();ctx.moveTo(cx+rx,0);ctx.lineTo(cx+rx,h);ctx.stroke()}
- }
- ctx.fillStyle='#9c9b8d';
- for(let x=-144;x<=144;x+=24)for(let z=-144;z<=144;z+=24){
-  const rx=cx+(x-px)*scale,rz=cy+(z-pz)*scale;
-  if(rx>4&&rx<w-4&&rz>4&&rz<h-4)ctx.fillRect(rx-5,rz-5,10,10);
- }
- const target=hasBag?{x:-38,z:-36}:bag.position;
- const tx=cx+(target.x-px)*scale,tz=cy+(target.z-pz)*scale;
- if(tx>5&&tx<w-5&&tz>5&&tz<h-5){
-  ctx.fillStyle='#e7b45f';ctx.beginPath();ctx.arc(tx,tz,5,0,Math.PI*2);ctx.fill();
- }
- if(hasBag&&!complete){
-  const rx=cx+(police.position.x-px)*scale,rz=cy+(police.position.z-pz)*scale;
-  if(rx>5&&rx<w-5&&rz>5&&rz<h-5){ctx.fillStyle='#ee5c52';ctx.beginPath();ctx.arc(rx,rz,4,0,Math.PI*2);ctx.fill()}
- }
- ctx.restore();
- ctx.save();ctx.translate(cx,cy);ctx.rotate(player.rotation.y);
- ctx.fillStyle='#f7f8f2';ctx.strokeStyle='#18232a';ctx.lineWidth=2;
- ctx.beginPath();ctx.moveTo(0,-10);ctx.lineTo(7,8);ctx.lineTo(0,4);ctx.lineTo(-7,8);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
-}
-function frame(){
- requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.04);
- if(started){
-  let x=(keys.r?1:0)-(keys.l?1:0)+joy.x,y=(keys.b?1:0)-(keys.f?1:0)+joy.y;const n=Math.hypot(x,y);if(n>1){x/=n;y/=n}
-  const moving=n>.08,sprint=keys.run&&!crouching,targetBlend=moving?1:0;moveBlend=THREE.MathUtils.damp(moveBlend,targetBlend, moving?8:11,dt);gameTime+=dt;if(moving){const speed=crouching?2.05:(sprint?6.6:3.7);const dx=(x*Math.cos(camYaw)-y*Math.sin(camYaw))*speed*dt,dz=(x*Math.sin(camYaw)+y*Math.cos(camYaw))*speed*dt;if(!collision(player.position.x+dx,player.position.z))player.position.x+=dx;if(!collision(player.position.x,player.position.z+dz))player.position.z+=dz;const targetRot=Math.atan2(dx,dz);player.rotation.y=THREE.MathUtils.damp(player.rotation.y,targetRot,12,dt);}const gait=gameTime*(sprint?12:crouching?5.5:8);
-  const parts=player.userData.parts;
-  crouchBlend=THREE.MathUtils.damp(crouchBlend,crouching?1:0,9,dt);
-  const crouch=crouchBlend;
-  const stride=Math.sin(gait)*moveBlend;
-  parts.legL.rotation.x=stride*.52-crouch*.72;
-  parts.legR.rotation.x=-stride*.52-crouch*.72;
-  parts.shinL.rotation.x=crouch*1.38+Math.max(0,-stride)*.18;
-  parts.shinR.rotation.x=crouch*1.38+Math.max(0,stride)*.18;
-  parts.armL.rotation.x=-stride*.42+crouch*.72;
-  parts.armR.rotation.x=stride*.42+crouch*.72;
-  parts.torso.rotation.x=crouch*.24;
-  parts.torso.position.y=.92-crouch*.20;
-  player.position.y=-crouch*.12+Math.abs(Math.sin(gait*2))*.035*moveBlend;
-  const distance=7.2;const horizontal=Math.cos(camPitch)*distance;const cameraHeight=THREE.MathUtils.lerp(2.25,1.55,crouchBlend);const target=new THREE.Vector3(player.position.x+Math.sin(camYaw)*horizontal,cameraHeight+Math.sin(camPitch)*distance,player.position.z+Math.cos(camYaw)*horizontal);camera.position.lerp(target,.18);camera.lookAt(player.position.x,THREE.MathUtils.lerp(1.25,.78,crouchBlend),player.position.z);
-  drawRadar();const toBag=player.position.distanceTo(bag.position),toExit=player.position.distanceTo(new THREE.Vector3(-38,0,-36));
-  if(!hasBag&&toBag<3.2){$('#hint').textContent='AZIONE · Recupera il borsone';$('#hint').style.display='block'}else if(hasBag&&!complete&&toExit<5){$('#hint').textContent='AZIONE · Completa la missione';$('#hint').style.display='block'}else $('#hint').style.display='none';
-  if(hasBag&&!complete){const dx=player.position.x-police.position.x,dz=player.position.z-police.position.z,dist=Math.hypot(dx,dz);if(dist>2.5){police.position.x+=dx/dist*2.7*dt;police.position.z+=dz/dist*2.7*dt;police.rotation.y=Math.atan2(dx,dz)}if(dist<2.5){hasBag=false;cash=Math.max(0,cash-250);$('#cash strong').textContent='€ '+cash;$('#wanted').style.display='none';$('#objective').textContent='Recupera il borsone e completa il colpo';$('#missionbar small').textContent='MISSIONE · RECUPERO';police.position.set(-55,0,52);player.position.set(-3,0,12);toast('Ti hanno fermato. Riprova la missione.');}}
-  const lights=police.userData.lights,blink=Math.sin(performance.now()*.012)>0;lights[0].intensity=blink?3:.2;lights[1].intensity=blink?.2:3;
- }
- renderer.render(scene,camera);
-}
-const stick=$('#stick'),nub=$('#nub');
-function joyMove(e){
- const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
- const knob=nub.getBoundingClientRect(),limit=(r.width-knob.width)/2-7;
- let dx=e.clientX-cx,dy=e.clientY-cy,dist=Math.hypot(dx,dy);
- if(dist>limit){dx=dx/dist*limit;dy=dy/dist*limit;dist=limit}
- // Piccola zona morta al centro per evitare movimenti involontari.
- let x=dx/limit,y=dy/limit,n=Math.hypot(x,y);
- if(n<.12){x=0;y=0}else{const strength=(Math.min(1,n)-.12)/.88;x=x/n*strength;y=y/n*strength}
- joy.x=x;joy.y=y;
- nub.style.transform='translate('+dx+'px,'+dy+'px)';
-}
-stick.addEventListener('pointerdown',e=>{e.preventDefault();joy.active=true;try{stick.setPointerCapture(e.pointerId)}catch(_){}joyMove(e)});
-stick.addEventListener('pointermove',e=>{if(joy.active&&stick.hasPointerCapture(e.pointerId))joyMove(e)});
-function releaseJoy(){joy.active=false;joy.x=0;joy.y=0;nub.style.transform='translate(0,0)'}
-['pointerup','pointercancel','lostpointercapture'].forEach(ev=>stick.addEventListener(ev,releaseJoy));
-function hold(id,key){const el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true;el.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,()=>keys[key]=false))}
-hold('#run','run');$('#crouch').addEventListener('pointerdown',e=>{e.preventDefault();crouching=!crouching;$('#crouch').textContent=crouching?'IN PIEDI':'ACCOV.';$('#crouch').style.filter=crouching?'brightness(1.35)':'none';toast(crouching?'Ti abbassi e ti muovi accovacciato':'Ti rialzi in piedi')});$('#use').addEventListener('pointerdown',e=>{e.preventDefault();useAction()});
-let lookId=null,lastX=0,lastY=0;const look=$('#look');
-look.addEventListener('pointerdown',e=>{
- if(e.target.closest('button'))return;
- lookId=e.pointerId;lastX=e.clientX;lastY=e.clientY;look.classList.add('dragging');
- try{look.setPointerCapture(e.pointerId)}catch(_){}
-});
-look.addEventListener('pointermove',e=>{
- if(lookId!==e.pointerId)return;
- const dx=e.clientX-lastX,dy=e.clientY-lastY;
- // Sensibilità aumentata e indipendente dalla frequenza del touch.
- camYaw-=dx*.0125;
- camPitch=THREE.MathUtils.clamp(camPitch+dy*.009,-.22,.82);
- lastX=e.clientX;lastY=e.clientY;
-});
-['pointerup','pointercancel','lostpointercapture'].forEach(ev=>look.addEventListener(ev,()=>{lookId=null;look.classList.remove('dragging')}));
-document.addEventListener('keydown',e=>{if(['w','ArrowUp'].includes(e.key))keys.f=true;if(['s','ArrowDown'].includes(e.key))keys.b=true;if(['a','ArrowLeft'].includes(e.key))keys.l=true;if(['d','ArrowRight'].includes(e.key))keys.r=true;if(e.key==='Shift')keys.run=true;if(e.key==='Control')crouching=true;if(e.key==='e'||e.key===' ')useAction()});
-document.addEventListener('keyup',e=>{if(['w','ArrowUp'].includes(e.key))keys.f=false;if(['s','ArrowDown'].includes(e.key))keys.b=false;if(['a','ArrowLeft'].includes(e.key))keys.l=false;if(['d','ArrowRight'].includes(e.key))keys.r=false;if(e.key==='Shift')keys.run=false;if(e.key==='Control')crouching=false});
-window.__startGame=()=>{started=true;$('#intro').style.display='none';$('#hud').style.display='block';$('#radarWrap').style.display='block';};
-try{setup()}catch(e){console.error(e);toast('Errore di caricamento: '+e.message)}
-</script>
-<script>
-document.getElementById('start').addEventListener('click',function(){
-  if(typeof window.__startGame==='function'){window.__startGame();return;}
-  document.getElementById('intro').style.display='none';
-  var box=document.getElementById('toast');
-  box.textContent='Il motore 3D non si è caricato. Ricarica la pagina tra qualche secondo.';
-  box.style.display='block';
-});
-</script></body></html>
+<canvas id="gameCanvas" aria-label="Mondo 3D di Nova Vela"></canvas>
+<div id="intro" class="screen"><div class="intro-card">
+<div class="eyebrow">NOVA VELA · OPEN WORLD CRIME</div>
+<div class="brand-title">VITA DA<br><span>LADRO</span></div>
+<p class="intro-copy">La città è tua. Muoviti senza attirare l'attenzione, recupera il colpo e trova una via d'uscita.</p>
+<div class="intro-tags"><span>3D THIRD PERSON</span><span>STEALTH</span><span>FREE ROAM</span></div>
+<button id="startButton" class="primary-button">ENTRA NELLA CITTÀ</button>
+<div id="loadingStatus" class="loading-status">CARICAMENTO DEL MONDO 3D…</div>
+<div class="desktop-help">WASD per muoverti · SHIFT per correre · CTRL per accovacciarti · E per interagire</div>
+</div></div>
+<div id="hud">
+<div class="hud-top">
+<div class="brand-chip"><span class="brand-mark">V</span><div><b>VITA DA LADRO</b><small>NOVA VELA · CENTRO</small></div></div>
+<div class="cash-chip"><small>CONTANTI</small><strong id="cashValue">€ 0</strong></div>
+</div>
+<div class="mission-chip"><small id="missionLabel">OBIETTIVO ATTUALE</small><strong id="objective">Raggiungi il borsone</strong></div>
+<div id="wanted" class="wanted-chip">RICERCATO <span>★★★</span></div>
+</div>
+<div id="radarWrap"><canvas id="radar" width="220" height="220"></canvas><div class="radar-n">N</div></div>
+<div id="contextHint"></div><div id="toast"></div>
+<div id="mobileControls">
+<div id="lookZone" aria-label="Trascina per ruotare la visuale"></div>
+<div id="stick" aria-label="Joystick di movimento"><div id="nub"></div><span>MOVIMENTO</span></div>
+<div class="action-stack">
+<button id="runButton" class="round-control run-control"><span class="control-icon">»</span><span class="button-label">CORRI</span></button>
+<button id="crouchButton" class="round-control crouch-control"><span class="control-icon">⌄</span><span class="button-label">ACCOV.</span></button>
+<button id="actionButton" class="round-control action-control"><span class="control-icon">E</span><span class="button-label">AZIONE</span></button>
+</div>
+<div class="look-helper">TRASCINA A DESTRA PER GUARDARE</div>
+</div>
+<script type="module" src="./src/main.js?v=3"></script>
+</body></html>
