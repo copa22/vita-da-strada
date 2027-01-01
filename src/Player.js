@@ -63,6 +63,7 @@ export class Player {
       this.root.remove(...this.root.children);
       this.root.add(model);
       this.model = model;
+      this.modelBaseScale = scale;
       this.mixer = new THREE.AnimationMixer(model);
       const clips = gltf.animations || [];
       const find = re => clips.find(c => re.test(c.name));

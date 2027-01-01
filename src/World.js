@@ -32,8 +32,8 @@ export class World {
     this.buildBuildings();
     this.buildStreetLife();
     this.buildPlaza();
-    this.bag = this.buildBag(new THREE.Vector3(0, 0, -22));
-    this.exit = new THREE.Vector3(-96, 0, -53);
+    this.bag = this.buildBag(new THREE.Vector3(31, 0, -18));
+    this.exit = new THREE.Vector3(-86, 0, -82);
     this.exitMarker = this.buildExit(this.exit);
     this.police = this.buildPolice(new THREE.Vector3(-54, 0, 48));
   }
@@ -121,36 +121,20 @@ export class World {
 
     const columns = Math.max(2, Math.floor(w / 2.65));
     const rows = Math.max(2, Math.floor((h - 3.6) / 2.75));
-    const glassInstances = new THREE.InstancedMesh(
-      new THREE.BoxGeometry(0.95, 1.35, 0.09), this.m.window, columns * rows
-    );
-    const frameInstances = new THREE.InstancedMesh(
-      new THREE.BoxGeometry(1.08, 0.09, 0.16), this.m.frame, columns * rows * 2
-    );
-    const dummy = new THREE.Object3D();
-    let glassCount = 0, frameCount = 0;
     for (let row = 0; row < rows; row++) {
       for (let col = 0; col < columns; col++) {
         if ((seed + row * 5 + col * 3) % 11 === 0) continue;
         const wx = -w / 2 + (col + 0.5) * w / columns;
         const wy = 3.0 + row * 2.65;
-        dummy.position.set(wx, wy, d / 2 + 0.065);
-        dummy.updateMatrix();
-        glassInstances.setMatrixAt(glassCount++, dummy.matrix);
-        for (const offset of [0.72, -0.72]) {
-          dummy.position.set(wx, wy + offset, d / 2 + 0.12);
-          dummy.updateMatrix();
-          frameInstances.setMatrixAt(frameCount++, dummy.matrix);
+        box(group, [0.95, 1.35, 0.09], [wx, wy, d / 2 + 0.065], this.m.window, false);
+        box(group, [1.08, 0.09, 0.16], [wx, wy + 0.72, d / 2 + 0.12], this.m.frame, false);
+        box(group, [1.08, 0.08, 0.16], [wx, wy - 0.72, d / 2 + 0.12], this.m.frame, false);
+        if ((seed + row + col) % 4 === 0) {
+          box(group, [1.16, 0.08, 0.5], [wx, wy - 0.82, d / 2 + 0.25], this.m.frame, false);
+          box(group, [1.16, 0.07, 0.07], [wx, wy - 0.31, d / 2 + 0.48], this.m.iron, false);
         }
       }
     }
-    glassInstances.count = glassCount;
-    frameInstances.count = frameCount;
-    glassInstances.instanceMatrix.needsUpdate = true;
-    frameInstances.instanceMatrix.needsUpdate = true;
-    glassInstances.castShadow = false; glassInstances.receiveShadow = false;
-    frameInstances.castShadow = false; frameInstances.receiveShadow = false;
-    group.add(glassInstances, frameInstances);
 
     // Ground floor, glazed shopfront, door and sign.
     const front = d / 2 + 0.1;
@@ -313,14 +297,14 @@ export class World {
   buildExit(position) {
     const ring = new THREE.Mesh(
       new THREE.RingGeometry(2.2, 2.75, 48),
-      new THREE.MeshBasicMaterial({ color: 0x61d69a, side: THREE.DoubleSide, transparent: true, opacity: 0.82 })
+      new THREE.MeshBasicMaterial({ color: 0x61d69a, side: THREE.DoubleSide })
     );
     ring.rotation.x = -Math.PI / 2;
     ring.position.set(position.x, 0.16, position.z);
     this.scene.add(ring);
     const beam = new THREE.Mesh(
       new THREE.CylinderGeometry(2.75, 2.75, 0.04, 48, 1, true),
-      new THREE.MeshBasicMaterial({ color: 0x61d69a, transparent: true, opacity: 0.16, side: THREE.DoubleSide })
+      new THREE.MeshBasicMaterial({ color: 0x61d69a, transparent: true, opacity: 0.2, side: THREE.DoubleSide })
     );
     beam.position.set(position.x, 1.15, position.z);
     this.scene.add(beam);

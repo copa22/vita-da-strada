@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import { World } from './World.js?v=3';
-import { Player } from './Player.js?v=3';
-import { Controls } from './Controls.js?v=3';
-import { HUD } from './HUD.js?v=3';
+import { World } from './World.js';
+import { Player } from './Player.js';
+import { Controls } from './Controls.js';
+import { HUD } from './HUD.js';
 
 class NovaVelaGame {
   constructor() {
@@ -172,8 +172,6 @@ class NovaVelaGame {
         this.hud.setWanted(false);
         this.hud.setObjective('Riprova: recupera il borsone', 'MISSIONE · RECUPERO');
         this.player.root.position.set(0, 0, 18);
-        this.world.bag.position.set(0, 0.06, -22);
-        this.world.scene.add(this.world.bag);
         this.world.police.group.position.set(-54, 0, 48);
         this.hud.toast('La polizia ti ha fermato. Il colpo non è riuscito.');
       }

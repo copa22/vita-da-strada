@@ -74,7 +74,7 @@ export class Controls {
     });
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => look.addEventListener(ev, () => { this.lookId = null; }));
 
-    const holdRun = e => { e.preventDefault(); this.running = true; try { run.setPointerCapture(e.pointerId); } catch (_) {} };
+    const holdRun = e => { e.preventDefault(); this.running = true; };
     const stopRun = () => { this.running = false; };
     run.addEventListener('pointerdown', holdRun);
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => run.addEventListener(ev, stopRun));
