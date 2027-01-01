@@ -156,7 +156,7 @@ function frame(){
  requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.04);
  if(started){
   let x=(keys.r?1:0)-(keys.l?1:0)+joy.x,y=(keys.b?1:0)-(keys.f?1:0)+joy.y;const n=Math.hypot(x,y);if(n>1){x/=n;y/=n}
-  if(n>.08){const sprint=keys.run&&!crouching,speed=crouching?2.25:(sprint?7.2:4.2);const dx=(x*Math.cos(camYaw)-y*Math.sin(camYaw))*speed*dt,dz=(x*Math.sin(camYaw)+y*Math.cos(camYaw))*speed*dt;if(!collision(player.position.x+dx,player.position.z))player.position.x+=dx;if(!collision(player.position.x,player.position.z+dz))player.position.z+=dz;player.rotation.y=Math.atan2(dx,dz);}else 
+  if(n>.08){const sprint=keys.run&&!crouching,speed=crouching?2.25:(sprint?7.2:4.2);const dx=(x*Math.cos(camYaw)-y*Math.sin(camYaw))*speed*dt,dz=(x*Math.sin(camYaw)+y*Math.cos(camYaw))*speed*dt;if(!collision(player.position.x+dx,player.position.z))player.position.x+=dx;if(!collision(player.position.x,player.position.z+dz))player.position.z+=dz;player.rotation.y=Math.atan2(dx,dz);}
   const distance=7.2;const horizontal=Math.cos(camPitch)*distance;const cameraHeight=crouching?1.55:2.25;const target=new THREE.Vector3(player.position.x+Math.sin(camYaw)*horizontal,cameraHeight+Math.sin(camPitch)*distance,player.position.z+Math.cos(camYaw)*horizontal);camera.position.lerp(target,.18);camera.lookAt(player.position.x,crouching?.82:1.25,player.position.z);
   const toBag=player.position.distanceTo(bag.position),toExit=player.position.distanceTo(new THREE.Vector3(-38,0,-36));
   if(!hasBag&&toBag<3.2){$('#hint').textContent='AZIONE · Recupera il borsone';$('#hint').style.display='block'}else if(hasBag&&!complete&&toExit<5){$('#hint').textContent='AZIONE · Completa la missione';$('#hint').style.display='block'}else $('#hint').style.display='none';
