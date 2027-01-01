@@ -52,7 +52,6 @@ h1{font-size:clamp(39px,10vw,56px);line-height:.9;letter-spacing:-2px;margin:0;f
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 const $=s=>document.querySelector(s);
 let scene,camera,renderer,player,bag,police,started=false,hasBag=false,complete=false,cash=0,toastTimer=0,camYaw=0,camPitch=.22,playerMixer,walkAction,runAction,idleAction,activeAnim=null,crouching=false;
 const keys={f:false,b:false,l:false,r:false,run:false},joy={x:0,y:0,active:false};
@@ -98,19 +97,8 @@ function person(){
  cube(fallback,.5,.12,.48,0,2.13,0,material(0x171d22));
  for(const x of [-.2,.2]){cube(fallback,.22,.68,.24,x,.42,0,pants);cube(fallback,.25,.13,.36,x,.09,.04,shoe);cube(fallback,.18,.66,.2,x*2,1.32,0,coat)}
  root.add(fallback);root.userData.fallback=fallback;
- // Modello umano riggato con animazioni idle, camminata e corsa.
- const loader=new GLTFLoader();loader.load('https://threejs.org/examples/models/gltf/Soldier.glb',gltf=>{
-  const model=gltf.scene;model.scale.setScalar(1.02);model.position.set(0,0,0);
-  model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.roughness=Math.max(o.material.roughness??.7,.55)}}});
-  root.remove(root.userData.fallback);root.add(model);
-  playerMixer=new THREE.AnimationMixer(model);
-  const clips=gltf.animations;const find=n=>clips.find(c=>c.name.toLowerCase().includes(n));
-  const idle=find('idle')||clips[0],walk=find('walk')||clips[1],run=find('run')||walk;
-  if(idle)idleAction=playerMixer.clipAction(idle);
-  if(walk)walkAction=playerMixer.clipAction(walk);
-  if(run)runAction=playerMixer.clipAction(run);
-  if(idleAction){idleAction.play();activeAnim=idleAction;}
- },undefined,e=>console.warn('Modello 3D non caricato, uso personaggio provvisorio',e));
+ // Personaggio provvisorio integrato: nessuna dipendenza esterna per il modello.
+
  return root;
 }
 function makePolice(){
@@ -168,8 +156,8 @@ function frame(){
  requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.04);
  if(started){
   let x=(keys.r?1:0)-(keys.l?1:0)+joy.x,y=(keys.b?1:0)-(keys.f?1:0)+joy.y;const n=Math.hypot(x,y);if(n>1){x/=n;y/=n}
-  if(n>.08){const sprint=keys.run&&!crouching,speed=crouching?2.25:(sprint?7.2:4.2);const dx=(x*Math.cos(camYaw)-y*Math.sin(camYaw))*speed*dt,dz=(x*Math.sin(camYaw)+y*Math.cos(camYaw))*speed*dt;if(!collision(player.position.x+dx,player.position.z))player.position.x+=dx;if(!collision(player.position.x,player.position.z+dz))player.position.z+=dz;player.rotation.y=Math.atan2(dx,dz);if(playerMixer){const next=crouching?walkAction:(sprint?(runAction||walkAction):walkAction);if(next&&activeAnim!==next){activeAnim?.fadeOut(.16);next.reset().fadeIn(.16).play();activeAnim=next;}}}else if(playerMixer&&activeAnim!==idleAction){activeAnim?.fadeOut(.15);if(idleAction)idleAction.reset().fadeIn(.15).play();activeAnim=idleAction||null;}
-  const distance=7.2;const horizontal=Math.cos(camPitch)*distance;const cameraHeight=crouching?1.55:2.25;const target=new THREE.Vector3(player.position.x+Math.sin(camYaw)*horizontal,cameraHeight+Math.sin(camPitch)*distance,player.position.z+Math.cos(camYaw)*horizontal);camera.position.lerp(target,.18);camera.lookAt(player.position.x,crouching?.82:1.25,player.position.z);if(playerMixer)playerMixer.update(dt);
+  if(n>.08){const sprint=keys.run&&!crouching,speed=crouching?2.25:(sprint?7.2:4.2);const dx=(x*Math.cos(camYaw)-y*Math.sin(camYaw))*speed*dt,dz=(x*Math.sin(camYaw)+y*Math.cos(camYaw))*speed*dt;if(!collision(player.position.x+dx,player.position.z))player.position.x+=dx;if(!collision(player.position.x,player.position.z+dz))player.position.z+=dz;player.rotation.y=Math.atan2(dx,dz);}else 
+  const distance=7.2;const horizontal=Math.cos(camPitch)*distance;const cameraHeight=crouching?1.55:2.25;const target=new THREE.Vector3(player.position.x+Math.sin(camYaw)*horizontal,cameraHeight+Math.sin(camPitch)*distance,player.position.z+Math.cos(camYaw)*horizontal);camera.position.lerp(target,.18);camera.lookAt(player.position.x,crouching?.82:1.25,player.position.z);
   const toBag=player.position.distanceTo(bag.position),toExit=player.position.distanceTo(new THREE.Vector3(-38,0,-36));
   if(!hasBag&&toBag<3.2){$('#hint').textContent='AZIONE · Recupera il borsone';$('#hint').style.display='block'}else if(hasBag&&!complete&&toExit<5){$('#hint').textContent='AZIONE · Completa la missione';$('#hint').style.display='block'}else $('#hint').style.display='none';
   if(hasBag&&!complete){const dx=player.position.x-police.position.x,dz=player.position.z-police.position.z,dist=Math.hypot(dx,dz);if(dist>2.5){police.position.x+=dx/dist*2.7*dt;police.position.z+=dz/dist*2.7*dt;police.rotation.y=Math.atan2(dx,dz)}if(dist<2.5){hasBag=false;cash=Math.max(0,cash-250);$('#cash strong').textContent='€ '+cash;$('#wanted').style.display='none';$('#objective').textContent='Recupera il borsone e completa il colpo';police.position.set(-55,0,52);player.position.set(-3,0,12);toast('Ti hanno fermato. Riprova la missione.');}}
