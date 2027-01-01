@@ -15,33 +15,44 @@ h1{font-size:clamp(39px,10vw,56px);line-height:.9;letter-spacing:-2px;margin:0;f
 .meta{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}.meta span{font-size:10px;letter-spacing:.7px;border:1px solid #ffffff24;border-radius:20px;padding:6px 9px;color:#d4dadd}
 .start{width:100%;border:0;border-radius:12px;background:#d99a4a;color:#17191a;font-size:15px;font-weight:950;letter-spacing:1px;padding:16px 18px}
 .note{font-size:10px;color:#849198;text-align:center;margin:13px 0 0}
-#hud{display:none;position:fixed;z-index:3;top:max(12px,env(safe-area-inset-top));left:12px;right:12px;pointer-events:none;color:#fff;text-shadow:0 2px 6px #000}
-#brand{font-size:9px;letter-spacing:2px;color:#e5b16e;font-weight:900;margin:0 0 6px 3px}
-#objective{display:inline-block;max-width:75%;background:#101820dc;border:1px solid #ffffff27;border-radius:10px;padding:9px 11px;font-size:11px;font-weight:800}
-#cash{float:right;background:#101820dc;border:1px solid #ffffff27;border-radius:10px;padding:9px 11px;font-size:12px;font-weight:900;color:#f2c17c}
-#wanted{display:none;color:#ff7066;font-weight:950;letter-spacing:3px;font-size:12px;margin:7px 0 0 4px}
-#hint{display:none;position:fixed;z-index:4;bottom:calc(145px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis;background:#101820e8;border:1px solid #ffffff35;border-radius:10px;padding:9px 13px;color:white;font-size:11px;font-weight:800}
-#toast{display:none;position:fixed;z-index:8;top:24%;left:50%;transform:translateX(-50%);background:#121b22f2;border:1px solid #e3aa5b77;border-radius:12px;padding:12px 16px;color:#fff;font-size:12px;font-weight:800;text-align:center;max-width:85%;box-shadow:0 10px 30px #0008}
+#hud{display:none;position:fixed;z-index:3;top:max(13px,env(safe-area-inset-top));left:13px;right:13px;pointer-events:none;color:#fff;text-shadow:0 2px 7px #000b}
+#topbar{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+#brandbox{padding:9px 12px;border:1px solid #ffffff25;border-radius:13px;background:linear-gradient(135deg,#101820eF,#18242bdc);box-shadow:0 7px 22px #0005}
+#brand{font-size:10px;letter-spacing:2.1px;color:#efbd78;font-weight:950}
+#district{font-size:8px;letter-spacing:1.6px;color:#b9c3c6;margin-top:3px}
+#cash{min-width:106px;text-align:right;padding:8px 12px;border:1px solid #d5aa6b55;border-radius:13px;background:linear-gradient(135deg,#17221feF,#111a1edc);box-shadow:0 7px 22px #0005}
+#cash small{display:block;font-size:8px;letter-spacing:1.6px;color:#b9c4bd;font-weight:800}
+#cash strong{display:block;font-size:19px;line-height:1.25;color:#f5c77f;font-weight:950;letter-spacing:.3px}
+#missionbar{margin-top:9px;max-width:min(330px,78vw);padding:9px 12px;border-left:3px solid #e3a65c;border-radius:5px 12px 12px 5px;background:#101820dc;box-shadow:0 6px 18px #0004}
+#missionbar small{display:block;font-size:8px;letter-spacing:1.6px;color:#e5b16e;font-weight:900;margin-bottom:3px}
+#objective{font-size:11px;font-weight:800;line-height:1.35;color:#f2f3f1}
+#wanted{display:none;margin-top:7px;width:max-content;padding:6px 9px;border:1px solid #ff675b66;border-radius:8px;background:#2b1418dc;color:#ff8c7d;font-size:10px;font-weight:950;letter-spacing:1.6px}
+#hint{display:none;position:fixed;z-index:5;bottom:calc(157px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);white-space:nowrap;max-width:84%;background:#111b22ed;border:1px solid #e5b16e8a;border-radius:12px;padding:10px 15px;color:#fff;font-size:11px;font-weight:850;box-shadow:0 8px 25px #0008}
+#toast{display:none;position:fixed;z-index:8;top:23%;left:50%;transform:translateX(-50%);background:#121b22f5;border:1px solid #e3aa5b88;border-radius:13px;padding:13px 17px;color:#fff;font-size:12px;font-weight:850;text-align:center;max-width:85%;box-shadow:0 12px 34px #0009}
 #mobile{display:none;position:fixed;inset:0;z-index:4;pointer-events:none}
-#stick{position:absolute;left:18px;bottom:calc(22px + env(safe-area-inset-bottom));width:128px;height:128px;border-radius:50%;background:#111b26a8;border:1px solid #ffffff52;pointer-events:auto;touch-action:none;backdrop-filter:blur(5px)}
-#nub{position:absolute;left:39px;top:39px;width:50px;height:50px;border-radius:50%;background:#e5e9e9d9;border:1px solid #fff;box-shadow:0 3px 12px #0008}
-.actions{position:absolute;right:15px;bottom:calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:9px;pointer-events:auto}
-.action{width:72px;height:57px;border:1px solid #ffffff62;border-radius:15px;background:#17242edc;color:white;font-size:10px;font-weight:950;letter-spacing:.5px;touch-action:none;backdrop-filter:blur(5px)}
-#run{background:#9c652bdc}#use{background:#28694ddc}
+#stick{position:absolute;left:17px;bottom:calc(20px + env(safe-area-inset-bottom));width:142px;height:142px;border-radius:50%;background:radial-gradient(circle,#26343dbb,#101820a8);border:1px solid #ffffff48;box-shadow:0 8px 28px #0006,inset 0 0 20px #ffffff0b;pointer-events:auto;touch-action:none;backdrop-filter:blur(7px)}
+#stick:after{content:"MOVIMENTO";position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:7px;letter-spacing:1.6px;color:#c4cdd0;font-weight:900}
+#nub{position:absolute;left:43px;top:43px;width:54px;height:54px;border-radius:50%;background:linear-gradient(145deg,#f3f4f0,#9ba7a8);border:1px solid #fff;box-shadow:0 4px 15px #0009,inset 0 1px 3px #fff}
+.actions{position:absolute;right:16px;bottom:calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:12px;pointer-events:auto}
+.action{width:76px;height:65px;border:1px solid #ffffff55;border-radius:20px;background:linear-gradient(145deg,#24323cE8,#111b24ed);color:white;font-size:10px;font-weight:950;letter-spacing:1px;touch-action:none;box-shadow:0 7px 22px #0008,inset 0 1px 0 #ffffff20;backdrop-filter:blur(8px)}
+#run{border-color:#e4a95c99;background:linear-gradient(145deg,#b87936ed,#57371feF)}
+#use{width:82px;height:70px;border-color:#72c99b99;background:linear-gradient(145deg,#32865bed,#174c3bed)}
+.action:active{transform:scale(.94);filter:brightness(1.2)}
 #look{position:absolute;right:0;top:0;width:58%;height:100%;pointer-events:auto;touch-action:none}
 @media(pointer:coarse){#mobile{display:block}}
+@media(max-width:390px){#stick{width:126px;height:126px}#nub{left:37px;top:37px;width:50px;height:50px}.actions{right:12px}.action{width:68px;height:59px}}
 </style>
 </head>
 <body>
 <div id="intro"><div class="panel"><div class="eyebrow">UN OPEN WORLD CRIMINALE</div><h1>VITA DA<br>LADRO</h1><div class="sub">NOVA VELA — una città che non dorme mai.<br>Esplora le strade, trova il tuo obiettivo e preparati a sparire.</div><div class="meta"><span>3D THIRD PERSON</span><span>MOBILE FIRST</span><span>FREE ROAM</span></div><button class="start" id="start">ENTRA NELLA CITTÀ</button><div class="note">PROTOTIPO DI SVILUPPO · VERSIONE 0.2</div></div></div>
-<div id="hud"><div id="brand">VITA DA LADRO / NOVA VELA</div><div id="objective">ESPLORA · Raggiungi il borsone</div><div id="cash">€ 0</div><div id="wanted">RICERCATO &nbsp; ★☆☆</div></div>
+<div id="hud"><div id="topbar"><div id="brandbox"><div id="brand">VITA DA LADRO</div><div id="district">NOVA VELA · CENTRO</div></div><div id="cash"><small>CONTANTI</small><strong>€ 0</strong></div></div><div id="missionbar"><small>OBIETTIVO ATTUALE</small><div id="objective">Raggiungi il borsone</div></div><div id="wanted">RICERCATO &nbsp; ★☆☆</div></div>
 <div id="hint"></div><div id="toast"></div>
 <div id="mobile"><div id="stick"><div id="nub"></div></div><div id="look"></div><div class="actions"><button class="action" id="run">CORRI</button><button class="action" id="use">AZIONE</button></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 const $=s=>document.querySelector(s);
-let scene,camera,renderer,player,bag,police,started=false,hasBag=false,complete=false,cash=0,toastTimer=0,camYaw=0,camPitch=.22,playerMixer,walkAction,runAction,idleAction;
+let scene,camera,renderer,player,bag,police,started=false,hasBag=false,complete=false,cash=0,toastTimer=0,camYaw=0,camPitch=.22,playerMixer,walkAction,runAction,idleAction,activeAnim=null;
 const keys={f:false,b:false,l:false,r:false,run:false},joy={x:0,y:0,active:false};
 const solids=[],clock=new THREE.Clock();
 const material=(c,rough=.85,metal=0)=>new THREE.MeshStandardMaterial({color:c,roughness:rough,metalness:metal});
@@ -61,7 +72,7 @@ function addBuilding(x,z,w,d,h,facade,seed){
  // piano terra con ingresso e insegna neutra
  cube(g,1.18,2.25,.12,0,1.12,d/2+.08,material(0x4c3b30));
  if(seed%3===0){cube(g,w*.56,.16,.22,0,2.55,d/2+.1,material(0x8c4e35));}
- solids.push({x,z,w,d});
+ // Cornicioni, balconcini e dettagli di facciata per rompere l'effetto scatola.\n for(let row=0;row<Math.min(3,rows);row++)for(let col=0;col<cols;col++){if((seed+row+col)%3!==0)continue;const xx=-w/2+(col+.5)*w/cols,yy=2+row*2.7;cube(g,1.05,.11,.62,xx,yy-.67,d/2+.24,trim);cube(g,1.05,.07,.07,xx,yy-.31,d/2+.52,trim);}\n cube(g,w+.5,.12,d+.5,0,3.1,0,trim);\n solids.push({x,z,w,d});
 }
 function lamp(x,z){
  const iron=material(0x252b30,.45,.65);const p=new THREE.Mesh(new THREE.CylinderGeometry(.055,.085,4,8),iron);p.position.set(x,2,z);scene.add(p);
@@ -114,6 +125,13 @@ function setup(){
  // Nova Vela: isolati regolari, boulevard e piazzette di una città immaginaria.
  for(let z=-96;z<=96;z+=48){cube(scene,220,.12,12,0,0,z,material(0x303438));cube(scene,220,.12,1.2,0,.02,z-6.7,material(0xaaa18e));cube(scene,220,.12,1.2,0,.02,z+6.7,material(0xaaa18e));}
  for(let x=-96;x<=96;x+=48){cube(scene,12,.12,220,x,0,0,material(0x303438));cube(scene,1.2,.12,220,x-6.7,.02,0,material(0xaaa18e));cube(scene,1.2,.12,220,x+6.7,.02,0,material(0xaaa18e));}
+ // Segnaletica stradale: linee di corsia, attraversamenti e stop.
+ const roadPaint=material(0xd8d4c6,.9),roadYellow=material(0xd4ad55,.9);
+ for(let z=-96;z<=96;z+=48){for(let x=-100;x<100;x+=8)cube(scene,3.2,.025,.11,x,.085,z,roadPaint);for(const x of [-6.1,6.1])for(let q=-4;q<=4;q++)cube(scene,.72,.035,.28,x,.09,z+q*.62,roadPaint);}
+ for(let x=-96;x<=96;x+=48){for(let z=-100;z<100;z+=8)cube(scene,.11,.025,3.2,x,.085,z,roadPaint);for(const z of [-6.1,6.1])for(let q=-4;q<=4;q++)cube(scene,.28,.035,.72,x+q*.62,.09,z,roadPaint);}
+ // Marciapiedi con cordoli continui lungo gli isolati.
+ for(let z=-96;z<=96;z+=48)for(const side of [-1,1])cube(scene,220,.18,.28,0,.13,z+side*7.35,material(0xaaa69a));
+ for(let x=-96;x<=96;x+=48)for(const side of [-1,1])cube(scene,.28,.18,220,x+side*7.35,.13,0,material(0xaaa69a));
  const colors=[0xb7a18d,0xc8b69b,0x9daba9,0xc2a78b,0x8c9898,0xd0c1a8];
  let seed=1;for(let x=-72;x<=72;x+=24)for(let z=-72;z<=72;z+=24){if(Math.abs(x)<18&&Math.abs(z)<18)continue;const h=9+((seed*7)%11);addBuilding(x,z,12,12,h,colors[seed%colors.length],seed++);}
  // Piazza centrale con aiuole, panchine e arredo urbano.
@@ -137,8 +155,8 @@ function setup(){
 function collision(x,z){if(Math.abs(x)>105||Math.abs(z)>105)return true;return solids.some(b=>Math.abs(x-b.x)<b.w/2+.85&&Math.abs(z-b.z)<b.d/2+.85)}
 function useAction(){
  if(!started)return;
- if(!hasBag&&player.position.distanceTo(bag.position)<3.2){hasBag=true;scene.remove(bag);cash+=250;$('#cash').textContent='€ '+cash;$('#objective').textContent='OBIETTIVO · Raggiungi la zona di fuga';$('#wanted').style.display='block';toast('Obiettivo recuperato. La polizia è sulle tue tracce.');return}
- if(hasBag&&!complete&&player.position.distanceTo(new THREE.Vector3(-38,0,-36))<5){complete=true;cash+=500;$('#cash').textContent='€ '+cash;$('#objective').textContent='MISSIONE COMPLETATA · Esplora la città';$('#wanted').style.display='none';toast('Missione completata · Ricompensa € 500');return}
+ if(!hasBag&&player.position.distanceTo(bag.position)<3.2){hasBag=true;scene.remove(bag);cash+=250;$('#cash strong').textContent='€ '+cash;$('#objective').textContent='OBIETTIVO · Raggiungi la zona di fuga';$('#wanted').style.display='block';toast('Obiettivo recuperato. La polizia è sulle tue tracce.');return}
+ if(hasBag&&!complete&&player.position.distanceTo(new THREE.Vector3(-38,0,-36))<5){complete=true;cash+=500;$('#cash strong').textContent='€ '+cash;$('#objective').textContent='MISSIONE COMPLETATA · Esplora la città';$('#wanted').style.display='none';toast('Missione completata · Ricompensa € 500');return}
  toast('Non c’è nulla con cui interagire qui.');
 }
 function frame(){
@@ -149,7 +167,7 @@ function frame(){
   const distance=7.2;const horizontal=Math.cos(camPitch)*distance;const target=new THREE.Vector3(player.position.x+Math.sin(camYaw)*horizontal,2.25+Math.sin(camPitch)*distance,player.position.z+Math.cos(camYaw)*horizontal);camera.position.lerp(target,.18);camera.lookAt(player.position.x,1.25,player.position.z);if(playerMixer)playerMixer.update(dt);
   const toBag=player.position.distanceTo(bag.position),toExit=player.position.distanceTo(new THREE.Vector3(-38,0,-36));
   if(!hasBag&&toBag<3.2){$('#hint').textContent='AZIONE · Recupera il borsone';$('#hint').style.display='block'}else if(hasBag&&!complete&&toExit<5){$('#hint').textContent='AZIONE · Completa la missione';$('#hint').style.display='block'}else $('#hint').style.display='none';
-  if(hasBag&&!complete){const dx=player.position.x-police.position.x,dz=player.position.z-police.position.z,dist=Math.hypot(dx,dz);if(dist>2.5){police.position.x+=dx/dist*2.7*dt;police.position.z+=dz/dist*2.7*dt;police.rotation.y=Math.atan2(dx,dz)}if(dist<2.5){hasBag=false;cash=Math.max(0,cash-250);$('#cash').textContent='€ '+cash;$('#wanted').style.display='none';$('#objective').textContent='OBIETTIVO · Recupera il borsone';police.position.set(-55,0,52);player.position.set(-3,0,12);toast('Ti hanno fermato. Riprova la missione.');}}
+  if(hasBag&&!complete){const dx=player.position.x-police.position.x,dz=player.position.z-police.position.z,dist=Math.hypot(dx,dz);if(dist>2.5){police.position.x+=dx/dist*2.7*dt;police.position.z+=dz/dist*2.7*dt;police.rotation.y=Math.atan2(dx,dz)}if(dist<2.5){hasBag=false;cash=Math.max(0,cash-250);$('#cash strong').textContent='€ '+cash;$('#wanted').style.display='none';$('#objective').textContent='OBIETTIVO · Recupera il borsone';police.position.set(-55,0,52);player.position.set(-3,0,12);toast('Ti hanno fermato. Riprova la missione.');}}
   const lights=police.userData.lights,blink=Math.sin(performance.now()*.012)>0;lights[0].intensity=blink?3:.2;lights[1].intensity=blink?.2:3;
  }
  renderer.render(scene,camera);
