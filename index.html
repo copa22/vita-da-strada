@@ -1,2 +1,65 @@
 <!doctype html>
-<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vita da Strada</title></head><body><h1>Vita da Strada</h1><p>Il gioco sta prendendo forma.</p></body></html>
+<html lang="it">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Vita da Strada</title>
+<style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#9bb7c5;font-family:system-ui;color:white}canvas{display:block}
+#menu{position:fixed;inset:0;z-index:3;display:grid;place-items:center;padding:20px;background:linear-gradient(145deg,#07111de8,#17251feF)}
+.panel{width:min(430px,94vw);padding:30px 22px;text-align:center;border-radius:22px;background:#111b22;border:1px solid #ffffff35;box-shadow:0 20px 70px #0008}
+h1{font-size:clamp(34px,9vw,52px);margin:0;letter-spacing:2px}.sub{color:#bdc9ce;margin:8px 0 25px}
+button{border:0;border-radius:13px;background:#e6a23b;color:#171717;font-size:17px;font-weight:800;padding:15px 20px;touch-action:none;user-select:none}
+#status{font-size:13px;color:#c5d0d5;margin-top:14px}
+#hud{display:none;position:fixed;top:14px;left:14px;font-weight:850;font-size:25px;text-shadow:0 2px 5px #000;pointer-events:none}#hud small{font-size:12px}
+#controls{display:none;position:fixed;bottom:20px;left:0;right:0;justify-content:space-between;padding:0 18px;align-items:end}
+.group{display:flex;gap:10px}.ctrl{width:65px;height:65px;border-radius:50%;background:#17232bdc;color:white;border:2px solid #ffffff66;padding:0}.pedal{width:74px;height:70px;border-radius:16px;background:#d78c2f;color:#111;font-size:13px}
+</style></head>
+<body>
+<div id="menu"><div class="panel"><h1>VITA DA STRADA</h1><p class="sub">Monte Sant'Angelo · Free roam</p><p>Accendi il motore e comincia a guidare.</p><button id="start">INIZIA A GUIDARE</button><div id="status">Caricamento del mondo…</div></div></div>
+<div id="hud">0 km/h<br><small>FIAT 600 · FREE ROAM</small></div>
+<div id="controls"><div class="group"><button class="ctrl" id="left">◀</button><button class="ctrl" id="right">▶</button></div><div class="group"><button class="pedal" id="brake">FRENO</button><button class="pedal" id="gas">GAS</button></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const status=document.querySelector('#status'),hud=document.querySelector('#hud');
+let scene,camera,renderer,car,speed=0,started=false,last=0;
+const keys={left:false,right:false,gas:false,brake:false};
+const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.85});
+function block(parent,w,h,d,x,y,z,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);parent.add(o);return o}
+function init(){
+ scene=new THREE.Scene();scene.background=new THREE.Color(0x9bb7c5);scene.fog=new THREE.Fog(0x9bb7c5,65,240);
+ camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);
+ renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);document.body.appendChild(renderer.domElement);
+ scene.add(new THREE.HemisphereLight(0xffffff,0x59644c,2));
+ const sun=new THREE.DirectionalLight(0xffffff,2);sun.position.set(-25,50,20);scene.add(sun);
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(500,500),mat(0x71815b));ground.rotation.x=-Math.PI/2;ground.position.y=-.12;scene.add(ground);
+ block(scene,12,.12,500,0,0,-150,mat(0x34383b));
+ for(let z=70;z>-390;z-=12)block(scene,.16,.03,5,0,.08,z,mat(0xe4dfc8));
+ for(const side of [-1,1])for(let z=55;z>-390;z-=18){const h=8+Math.random()*12,w=7+Math.random()*5;const b=block(scene,w,h,w,side*(13+Math.random()*8),h/2,z,mat([0xc4a783,0xb7a18a,0xd1c2a8][Math.floor(Math.random()*3)]));b.rotation.y=(Math.random()-.5)*.2}
+ car=new THREE.Group();const red=mat(0xb72d25),glass=mat(0x263e4b),rubber=mat(0x151515),chrome=mat(0xccccbd);
+ block(car,2.05,.65,3.55,0,.78,0,red);block(car,1.72,.7,1.75,0,1.42,-.15,red);block(car,1.55,.52,1.58,0,1.47,-.15,glass);
+ for(const x of [-1,1])for(const z of [-1.12,1.12]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.39,.39,.2,18),rubber);wheel.rotation.z=Math.PI/2;wheel.position.set(x*1.03,.42,z);car.add(wheel)}
+ block(car,1.9,.13,.08,0,.73,1.8,chrome);block(car,1.9,.13,.08,0,.73,-1.8,chrome);
+ car.position.set(0,0,8);scene.add(car);camera.position.set(0,5,15);
+ addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+ animate(0);
+}
+function animate(t){
+ requestAnimationFrame(animate);const dt=Math.min((t-last)/1000||0,.04);last=t;
+ if(started){
+  speed=keys.gas?Math.min(speed+24*dt,105):Math.max(0,speed-8*dt);if(keys.brake)speed=Math.max(0,speed-48*dt);
+  const steer=(keys.left?1:0)-(keys.right?1:0);
+  car.rotation.y+=steer*dt*Math.min(speed/35,1)*.8;
+  car.position.x-=Math.sin(car.rotation.y)*speed*dt*.12;car.position.z-=Math.cos(car.rotation.y)*speed*dt*.12;
+  car.position.x=THREE.MathUtils.clamp(car.position.x,-4.5,4.5);
+  camera.position.lerp(new THREE.Vector3(car.position.x+Math.sin(car.rotation.y)*7,5,car.position.z+Math.cos(car.rotation.y)*10),.08);
+  camera.lookAt(car.position.x,1,car.position.z-3);
+  hud.innerHTML=Math.round(speed)+' km/h<br><small>FIAT 600 · FREE ROAM</small>';
+ }
+ renderer.render(scene,camera);
+}
+for(const k of Object.keys(keys)){const el=document.getElementById(k);el.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true;el.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,()=>keys[k]=false))}
+document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')keys.left=true;if(e.key==='ArrowRight'||e.key==='d')keys.right=true;if(e.key==='ArrowUp'||e.key==='w')keys.gas=true;if(e.key==='ArrowDown'||e.key==='s')keys.brake=true});
+document.addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a')keys.left=false;if(e.key==='ArrowRight'||e.key==='d')keys.right=false;if(e.key==='ArrowUp'||e.key==='w')keys.gas=false;if(e.key==='ArrowDown'||e.key==='s')keys.brake=false});
+document.getElementById('start').addEventListener('click',()=>{started=true;document.getElementById('menu').style.display='none';hud.style.display='block';document.getElementById('controls').style.display='flex'});
+try{init();status.textContent='Mondo pronto. Premi INIZIA A GUIDARE.'}catch(e){status.textContent='Errore: '+e.message}
+</script></body></html>
