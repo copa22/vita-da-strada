@@ -33,6 +33,11 @@ function init(){
  const sun=new THREE.DirectionalLight(0xffffff,2);sun.position.set(-25,50,20);scene.add(sun);
  const ground=new THREE.Mesh(new THREE.PlaneGeometry(500,500),mat(0x71815b));ground.rotation.x=-Math.PI/2;ground.position.y=-.12;scene.add(ground);
  block(scene,12,.12,500,0,0,-150,mat(0x34383b));
+ // Intersezioni e strade laterali per iniziare a esplorare il paese
+ for(const crossZ of [30,-55,-145,-235,-325]){
+  block(scene,150,.13,10,0,.015,crossZ,mat(0x34383b));
+  for(let x=-70;x<75;x+=12)block(scene,5,.035,.16,x,.1,crossZ,mat(0xe4dfc8));
+ }
  for(let z=70;z>-390;z-=12)block(scene,.16,.03,5,0,.08,z,mat(0xe4dfc8));
  const facadeColors=[0xc4a783,0xb7a18a,0xd1c2a8,0xd5b98f,0xa9a18c];
  for(const side of [-1,1])for(let z=55;z>-390;z-=24){
@@ -75,7 +80,7 @@ function animate(t){
   const steer=(keys.left?1:0)-(keys.right?1:0);
   car.rotation.y+=steer*dt*Math.min(speed/35,1)*.8;
   car.position.x-=Math.sin(car.rotation.y)*speed*dt*.12;car.position.z-=Math.cos(car.rotation.y)*speed*dt*.12;
-  car.position.x=THREE.MathUtils.clamp(car.position.x,-4.5,4.5);
+  car.position.x=THREE.MathUtils.clamp(car.position.x,-65,65);
   camera.position.lerp(new THREE.Vector3(car.position.x+Math.sin(car.rotation.y)*7,5,car.position.z+Math.cos(car.rotation.y)*10),.08);
   camera.lookAt(car.position.x,1,car.position.z-3);
   hud.innerHTML=Math.round(speed)+' km/h<br><small>FIAT 600 · FREE ROAM</small>';
