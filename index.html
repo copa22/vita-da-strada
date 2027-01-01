@@ -42,18 +42,32 @@ h1{font-size:clamp(39px,10vw,56px);line-height:.9;letter-spacing:-2px;margin:0;f
 #look{position:absolute;right:0;top:0;width:58%;height:100%;pointer-events:auto;touch-action:none}
 @media(pointer:coarse){#mobile{display:block}}
 @media(max-width:390px){#stick{width:126px;height:126px}#nub{left:37px;top:37px;width:50px;height:50px}.actions{right:12px}.action{width:68px;height:59px}}
+#missionbar{max-width:min(300px,72vw);margin-top:12px;padding:12px 14px 13px 15px;border:1px solid #ffffff22;border-left:3px solid #e8ad61;border-radius:4px 13px 13px 4px;background:linear-gradient(120deg,#101820ed,#17232bdc);backdrop-filter:blur(10px)}
+#missionbar small{font-size:8px;letter-spacing:1.8px;color:#e8ad61}
+#objective{font-size:12px;line-height:1.4;margin-top:3px}
+#radarWrap{position:fixed;z-index:3;left:15px;bottom:calc(177px + env(safe-area-inset-bottom));width:146px;height:146px;border-radius:50%;overflow:hidden;border:3px solid #d8d9d4;background:#10171de8;box-shadow:0 6px 24px #0009;pointer-events:none}
+#radar{width:100%;height:100%;display:block}
+#radarLabel{position:absolute;left:0;right:0;bottom:0;padding:4px;text-align:center;background:#101820d9;color:#dfe4e2;font-size:7px;letter-spacing:1.7px;font-weight:900}
+#mobile .actions{gap:9px}
+.action{width:68px;height:58px;border-radius:50%;font-size:9px;letter-spacing:.5px}
+#run{width:74px;height:74px;border-radius:50%;font-size:10px}
+#use{width:82px;height:82px;border-radius:50%;font-size:10px}
+#crouch{width:62px;height:62px;border-radius:50%}
+#stick{width:132px;height:132px;background:radial-gradient(circle,#33414bcc,#101820bb);border:1px solid #ffffff55}
+#nub{left:40px;top:40px;width:50px;height:50px;background:linear-gradient(145deg,#e7eceb,#7c8b8d)}
+@media(max-width:390px){#radarWrap{width:124px;height:124px;bottom:calc(163px + env(safe-area-inset-bottom));left:10px}#stick{width:116px;height:116px}#nub{left:35px;top:35px;width:46px;height:46px}#run{width:66px;height:66px}#use{width:72px;height:72px}#crouch{width:56px;height:56px}}
 </style>
 </head>
 <body>
 <div id="intro"><div class="panel"><div class="eyebrow">UN OPEN WORLD CRIMINALE</div><h1>VITA DA<br>LADRO</h1><div class="sub">NOVA VELA — una città che non dorme mai.<br>Esplora le strade, trova il tuo obiettivo e preparati a sparire.</div><div class="meta"><span>3D THIRD PERSON</span><span>MOBILE FIRST</span><span>FREE ROAM</span></div><button class="start" id="start">ENTRA NELLA CITTÀ</button><div class="note">PROTOTIPO DI SVILUPPO · VERSIONE 0.2</div></div></div>
 <div id="hud"><div id="topbar"><div id="brandbox"><div id="brand">VITA DA LADRO</div><div id="district">NOVA VELA · CENTRO</div></div><div id="cash"><small>CONTANTI</small><strong>€ 0</strong></div></div><div id="missionbar"><small>OBIETTIVO ATTUALE</small><div id="objective">Raggiungi il borsone</div></div><div id="wanted">RICERCATO &nbsp; ★☆☆</div></div>
-<div id="hint"></div><div id="toast"></div>
+<div id="radarWrap"><canvas id="radar" width="220" height="220"></canvas><div id="radarLabel">NOVA VELA · GPS</div></div><div id="hint"></div><div id="toast"></div>
 <div id="mobile"><div id="stick"><div id="nub"></div></div><div id="look"></div><div class="actions"><button class="action" id="run">CORRI</button><button class="action" id="crouch">ACCOV.</button><button class="action" id="use">AZIONE</button></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
 const $=s=>document.querySelector(s);
-let scene,camera,renderer,player,bag,police,started=false,hasBag=false,complete=false,cash=0,toastTimer=0,camYaw=0,camPitch=.22,playerMixer,walkAction,runAction,idleAction,activeAnim=null,crouching=false;
+let scene,camera,renderer,player,bag,police,started=false,hasBag=false,complete=false,cash=0,toastTimer=0,camYaw=0,camPitch=.22,crouching=false,moveBlend=0,gameTime=0;
 const keys={f:false,b:false,l:false,r:false,run:false},joy={x:0,y:0,active:false};
 const solids=[],clock=new THREE.Clock();
 const material=(c,rough=.85,metal=0)=>new THREE.MeshStandardMaterial({color:c,roughness:rough,metalness:metal});
@@ -91,15 +105,18 @@ function tree(x,z,scale=1){
 }
 function person(){
  const root=new THREE.Group();
- const fallback=new THREE.Group(),coat=material(0x202a31),pants=material(0x20252b),skin=material(0xb77e5b),shoe=material(0x111416);
- cube(fallback,.72,.92,.4,0,1.28,0,coat);
- const head=new THREE.Mesh(new THREE.SphereGeometry(.245,16,12),skin);head.position.y=1.94;fallback.add(head);
- cube(fallback,.5,.12,.48,0,2.13,0,material(0x171d22));
- for(const x of [-.2,.2]){cube(fallback,.22,.68,.24,x,.42,0,pants);cube(fallback,.25,.13,.36,x,.09,.04,shoe);cube(fallback,.18,.66,.2,x*2,1.32,0,coat)}
- root.add(fallback);root.userData.fallback=fallback;
- // Personaggio provvisorio integrato: nessuna dipendenza esterna per il modello.
-
- return root;
+ const skin=material(0xb77e5b,.78),hair=material(0x171719),jacket=material(0x263744),jacketHi=material(0x344c5a),pants=material(0x202a35),shoe=material(0x111519),sole=material(0x777b79);
+ const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.62,5,10),jacket);torso.position.y=1.28;root.add(torso);
+ const chest=new THREE.Mesh(new THREE.BoxGeometry(.52,.46,.32),jacketHi);chest.position.set(0,1.42,.015);root.add(chest);
+ const neck=new THREE.Mesh(new THREE.CylinderGeometry(.105,.12,.18,10),skin);neck.position.y=1.77;root.add(neck);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.235,20,16),skin);head.scale.set(1,.98,.92);head.position.set(0,1.98,0);root.add(head);
+ const haircap=new THREE.Mesh(new THREE.SphereGeometry(.24,16,10,0,Math.PI*2,0,Math.PI*.52),hair);haircap.position.set(0,2.035,-.012);root.add(haircap);
+ const fringe=new THREE.Mesh(new THREE.BoxGeometry(.34,.075,.19),hair);fringe.position.set(0,2.12,.13);root.add(fringe);
+ const armL=new THREE.Group(),armR=new THREE.Group();armL.position.set(-.39,1.55,0);armR.position.set(.39,1.55,0);root.add(armL,armR);
+ for(const [g,s] of [[armL,-1],[armR,1]]){const upper=new THREE.Mesh(new THREE.CapsuleGeometry(.115,.42,4,8),jacket);upper.position.y=-.28;g.add(upper);const cuff=new THREE.Mesh(new THREE.CylinderGeometry(.105,.11,.13,9),jacketHi);cuff.position.y=-.52;g.add(cuff);const hand=new THREE.Mesh(new THREE.SphereGeometry(.105,12,10),skin);hand.position.y=-.63;g.add(hand)}
+ const legL=new THREE.Group(),legR=new THREE.Group();legL.position.set(-.19,.92,0);legR.position.set(.19,.92,0);root.add(legL,legR);
+ for(const g of [legL,legR]){const thigh=new THREE.Mesh(new THREE.CapsuleGeometry(.145,.42,5,9),pants);thigh.position.y=-.29;g.add(thigh);const knee=new THREE.Mesh(new THREE.SphereGeometry(.14,12,10),pants);knee.position.y=-.54;g.add(knee);const boot=new THREE.Mesh(new THREE.BoxGeometry(.27,.18,.43),shoe);boot.position.set(0,-.68,.09);g.add(boot);const soleMesh=new THREE.Mesh(new THREE.BoxGeometry(.28,.045,.44),sole);soleMesh.position.set(0,-.78,.09);g.add(soleMesh)}
+ root.userData.parts={armL,armR,legL,legR,torso};return root;
 }
 function makePolice(){
  const g=new THREE.Group(),dark=material(0x111a22,.55,.3),blue=material(0x1e3854,.5,.2),glass=material(0x78909a,.3);
@@ -148,19 +165,31 @@ function setup(){
 function collision(x,z){if(Math.abs(x)>105||Math.abs(z)>105)return true;return solids.some(b=>Math.abs(x-b.x)<b.w/2+.85&&Math.abs(z-b.z)<b.d/2+.85)}
 function useAction(){
  if(!started)return;
- if(!hasBag&&player.position.distanceTo(bag.position)<3.2){hasBag=true;scene.remove(bag);cash+=250;$('#cash strong').textContent='€ '+cash;$('#objective').textContent='Scappa dalla zona e raggiungi il punto di fuga';$('#wanted').style.display='block';toast('Obiettivo recuperato. La polizia è sulle tue tracce.');return}
- if(hasBag&&!complete&&player.position.distanceTo(new THREE.Vector3(-38,0,-36))<5){complete=true;cash+=500;$('#cash strong').textContent='€ '+cash;$('#objective').textContent='Missione completata · Città libera';$('#wanted').style.display='none';toast('Missione completata · Ricompensa € 500');return}
+ if(!hasBag&&player.position.distanceTo(bag.position)<3.2){hasBag=true;scene.remove(bag);cash+=250;$('#cash strong').textContent='€ '+cash;$('#objective').textContent='Scappa dalla zona e raggiungi il punto di fuga';$('#missionbar small').textContent='MISSIONE · FUGA';$('#wanted').style.display='block';toast('Obiettivo recuperato. La polizia è sulle tue tracce.');return}
+ if(hasBag&&!complete&&player.position.distanceTo(new THREE.Vector3(-38,0,-36))<5){complete=true;cash+=500;$('#cash strong').textContent='€ '+cash;$('#objective').textContent='Missione completata · Città libera';$('#missionbar small').textContent='MISSIONE COMPLETATA';$('#wanted').style.display='none';toast('Missione completata · Ricompensa € 500');return}
  toast('Non c’è nulla con cui interagire qui.');
+}
+function drawRadar(){
+ const cv=$('#radar');if(!cv)return;const ctx=cv.getContext('2d'),w=220,h=220,cx=110,cy=110,scale=1.55;
+ ctx.clearRect(0,0,w,h);ctx.save();ctx.beginPath();ctx.arc(cx,cy,108,0,Math.PI*2);ctx.clip();ctx.fillStyle='#18232a';ctx.fillRect(0,0,w,h);
+ ctx.translate(cx,cy);ctx.rotate(-player.rotation.y);
+ const px=player.position.x,pz=player.position.z;
+ ctx.strokeStyle='#687176';ctx.lineWidth=12;
+ for(let q=-160;q<=160;q+=48){ctx.beginPath();ctx.moveTo(-160,(q-pz)*scale);ctx.lineTo(160,(q-pz)*scale);ctx.stroke();ctx.beginPath();ctx.moveTo((q-px)*scale,-160);ctx.lineTo((q-px)*scale,160);ctx.stroke();}
+ ctx.fillStyle='#9c9b8d';for(let x=-144;x<=144;x+=24)for(let z=-144;z<=144;z+=24){const rx=(x-px)*scale,rz=(z-pz)*scale;if(Math.abs(rx)<100&&Math.abs(rz)<100){ctx.fillRect(rx-6,rz-6,12,12)}}
+ const target=hasBag?{x:-38,z:-36}:bag.position;ctx.fillStyle='#e7b45f';ctx.beginPath();ctx.arc((target.x-px)*scale,(target.z-pz)*scale,6,0,Math.PI*2);ctx.fill();
+ if(hasBag&&!complete){ctx.fillStyle='#ee5c52';ctx.beginPath();ctx.arc((police.position.x-px)*scale,(police.position.z-pz)*scale,5,0,Math.PI*2);ctx.fill()}
+ ctx.restore();ctx.save();ctx.translate(cx,cy);ctx.fillStyle='#f7f8f2';ctx.strokeStyle='#18232a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-11);ctx.lineTo(7,8);ctx.lineTo(0,4);ctx.lineTo(-7,8);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
 }
 function frame(){
  requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.04);
  if(started){
   let x=(keys.r?1:0)-(keys.l?1:0)+joy.x,y=(keys.b?1:0)-(keys.f?1:0)+joy.y;const n=Math.hypot(x,y);if(n>1){x/=n;y/=n}
-  if(n>.08){const sprint=keys.run&&!crouching,speed=crouching?2.25:(sprint?7.2:4.2);const dx=(x*Math.cos(camYaw)-y*Math.sin(camYaw))*speed*dt,dz=(x*Math.sin(camYaw)+y*Math.cos(camYaw))*speed*dt;if(!collision(player.position.x+dx,player.position.z))player.position.x+=dx;if(!collision(player.position.x,player.position.z+dz))player.position.z+=dz;player.rotation.y=Math.atan2(dx,dz);}
+  const moving=n>.08,sprint=keys.run&&!crouching,targetBlend=moving?1:0;moveBlend=THREE.MathUtils.damp(moveBlend,targetBlend, moving?8:11,dt);gameTime+=dt;if(moving){const speed=crouching?2.05:(sprint?6.6:3.7);const dx=(x*Math.cos(camYaw)-y*Math.sin(camYaw))*speed*dt,dz=(x*Math.sin(camYaw)+y*Math.cos(camYaw))*speed*dt;if(!collision(player.position.x+dx,player.position.z))player.position.x+=dx;if(!collision(player.position.x,player.position.z+dz))player.position.z+=dz;const targetRot=Math.atan2(dx,dz);player.rotation.y=THREE.MathUtils.damp(player.rotation.y,targetRot,12,dt);}const gait=gameTime*(sprint?12:crouching?6:8);const parts=player.userData.parts;parts.legL.rotation.x=Math.sin(gait)*.62*moveBlend;parts.legR.rotation.x=-Math.sin(gait)*.62*moveBlend;parts.armL.rotation.x=-Math.sin(gait)*.48*moveBlend;parts.armR.rotation.x=Math.sin(gait)*.48*moveBlend;parts.torso.rotation.x=crouching?.18:0;player.position.y=Math.abs(Math.sin(gait*2))*.045*moveBlend;
   const distance=7.2;const horizontal=Math.cos(camPitch)*distance;const cameraHeight=crouching?1.55:2.25;const target=new THREE.Vector3(player.position.x+Math.sin(camYaw)*horizontal,cameraHeight+Math.sin(camPitch)*distance,player.position.z+Math.cos(camYaw)*horizontal);camera.position.lerp(target,.18);camera.lookAt(player.position.x,crouching?.82:1.25,player.position.z);
-  const toBag=player.position.distanceTo(bag.position),toExit=player.position.distanceTo(new THREE.Vector3(-38,0,-36));
+  drawRadar();const toBag=player.position.distanceTo(bag.position),toExit=player.position.distanceTo(new THREE.Vector3(-38,0,-36));
   if(!hasBag&&toBag<3.2){$('#hint').textContent='AZIONE · Recupera il borsone';$('#hint').style.display='block'}else if(hasBag&&!complete&&toExit<5){$('#hint').textContent='AZIONE · Completa la missione';$('#hint').style.display='block'}else $('#hint').style.display='none';
-  if(hasBag&&!complete){const dx=player.position.x-police.position.x,dz=player.position.z-police.position.z,dist=Math.hypot(dx,dz);if(dist>2.5){police.position.x+=dx/dist*2.7*dt;police.position.z+=dz/dist*2.7*dt;police.rotation.y=Math.atan2(dx,dz)}if(dist<2.5){hasBag=false;cash=Math.max(0,cash-250);$('#cash strong').textContent='€ '+cash;$('#wanted').style.display='none';$('#objective').textContent='Recupera il borsone e completa il colpo';police.position.set(-55,0,52);player.position.set(-3,0,12);toast('Ti hanno fermato. Riprova la missione.');}}
+  if(hasBag&&!complete){const dx=player.position.x-police.position.x,dz=player.position.z-police.position.z,dist=Math.hypot(dx,dz);if(dist>2.5){police.position.x+=dx/dist*2.7*dt;police.position.z+=dz/dist*2.7*dt;police.rotation.y=Math.atan2(dx,dz)}if(dist<2.5){hasBag=false;cash=Math.max(0,cash-250);$('#cash strong').textContent='€ '+cash;$('#wanted').style.display='none';$('#objective').textContent='Recupera il borsone e completa il colpo';$('#missionbar small').textContent='MISSIONE · RECUPERO';police.position.set(-55,0,52);player.position.set(-3,0,12);toast('Ti hanno fermato. Riprova la missione.');}}
   const lights=police.userData.lights,blink=Math.sin(performance.now()*.012)>0;lights[0].intensity=blink?3:.2;lights[1].intensity=blink?.2:3;
  }
  renderer.render(scene,camera);
