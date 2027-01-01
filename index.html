@@ -45,17 +45,17 @@ h1{font-size:clamp(39px,10vw,56px);line-height:.9;letter-spacing:-2px;margin:0;f
 #missionbar{max-width:min(300px,72vw);margin-top:12px;padding:12px 14px 13px 15px;border:1px solid #ffffff22;border-left:3px solid #e8ad61;border-radius:4px 13px 13px 4px;background:linear-gradient(120deg,#101820ed,#17232bdc);backdrop-filter:blur(10px)}
 #missionbar small{font-size:8px;letter-spacing:1.8px;color:#e8ad61}
 #objective{font-size:12px;line-height:1.4;margin-top:3px}
-#radarWrap{display:none;position:fixed;z-index:3;left:15px;bottom:calc(177px + env(safe-area-inset-bottom));width:146px;height:146px;border-radius:50%;overflow:hidden;border:3px solid #d8d9d4;background:#10171de8;box-shadow:0 6px 24px #0009;pointer-events:none}
+#radarWrap{display:none;position:fixed;z-index:3;left:14px;bottom:calc(170px + env(safe-area-inset-bottom));width:88px;height:88px;border-radius:50%;overflow:hidden;border:3px solid #d8d9d4;background:#10171de8;box-shadow:0 6px 24px #0009;pointer-events:none}
 #radar{width:100%;height:100%;display:block}
-#radarLabel{position:absolute;left:0;right:0;bottom:0;padding:4px;text-align:center;background:#101820d9;color:#dfe4e2;font-size:7px;letter-spacing:1.7px;font-weight:900}
+#radarLabel{display:none}
 #mobile .actions{gap:9px}
 .action{width:68px;height:58px;border-radius:50%;font-size:9px;letter-spacing:.5px}
 #run{width:74px;height:74px;border-radius:50%;font-size:10px}
 #use{width:82px;height:82px;border-radius:50%;font-size:10px}
 #crouch{width:62px;height:62px;border-radius:50%}
-#stick{width:132px;height:132px;background:radial-gradient(circle,#33414bcc,#101820bb);border:1px solid #ffffff55}
-#nub{left:40px;top:40px;width:50px;height:50px;background:linear-gradient(145deg,#e7eceb,#7c8b8d)}
-@media(max-width:390px){#radarWrap{width:124px;height:124px;bottom:calc(163px + env(safe-area-inset-bottom));left:10px}#stick{width:116px;height:116px}#nub{left:35px;top:35px;width:46px;height:46px}#run{width:66px;height:66px}#use{width:72px;height:72px}#crouch{width:56px;height:56px}}
+#stick{width:132px;height:132px;background:radial-gradient(circle,#33414bcc,#101820bb);border:1px solid #ffffff55;touch-action:none;user-select:none}
+#nub{left:40px;top:40px;width:50px;height:50px;background:linear-gradient(145deg,#e7eceb,#7c8b8d);pointer-events:none;will-change:transform}
+@media(max-width:390px){#radarWrap{width:82px;height:82px;bottom:calc(155px + env(safe-area-inset-bottom));left:12px}#stick{width:116px;height:116px}#nub{left:35px;top:35px;width:46px;height:46px}#run{width:66px;height:66px}#use{width:72px;height:72px}#crouch{width:56px;height:56px}}
 </style>
 </head>
 <body>
@@ -201,8 +201,21 @@ function frame(){
  renderer.render(scene,camera);
 }
 const stick=$('#stick'),nub=$('#nub');
-function joyMove(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let x=(e.clientX-cx)/46,y=(e.clientY-cy)/46;const n=Math.hypot(x,y);if(n>1){x/=n;y/=n}joy.x=x;joy.y=y;nub.style.transform='translate('+x*37+'px,'+y*37+'px)'}
-stick.addEventListener('pointerdown',e=>{joy.active=true;stick.setPointerCapture(e.pointerId);joyMove(e)});stick.addEventListener('pointermove',e=>{if(joy.active)joyMove(e)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>stick.addEventListener(ev,()=>{joy.active=false;joy.x=0;joy.y=0;nub.style.transform='translate(0,0)'}));
+function joyMove(e){
+ const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+ const knob=nub.getBoundingClientRect(),limit=(r.width-knob.width)/2-7;
+ let dx=e.clientX-cx,dy=e.clientY-cy,dist=Math.hypot(dx,dy);
+ if(dist>limit){dx=dx/dist*limit;dy=dy/dist*limit;dist=limit}
+ // Piccola zona morta al centro per evitare movimenti involontari.
+ let x=dx/limit,y=dy/limit,n=Math.hypot(x,y);
+ if(n<.12){x=0;y=0}else{const strength=(Math.min(1,n)-.12)/.88;x=x/n*strength;y=y/n*strength}
+ joy.x=x;joy.y=y;
+ nub.style.transform='translate('+dx+'px,'+dy+'px)';
+}
+stick.addEventListener('pointerdown',e=>{e.preventDefault();joy.active=true;try{stick.setPointerCapture(e.pointerId)}catch(_){}joyMove(e)});
+stick.addEventListener('pointermove',e=>{if(joy.active&&stick.hasPointerCapture(e.pointerId))joyMove(e)});
+function releaseJoy(){joy.active=false;joy.x=0;joy.y=0;nub.style.transform='translate(0,0)'}
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>stick.addEventListener(ev,releaseJoy));
 function hold(id,key){const el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true;el.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,()=>keys[key]=false))}
 hold('#run','run');$('#crouch').addEventListener('pointerdown',e=>{e.preventDefault();crouching=!crouching;$('#crouch').textContent=crouching?'IN PIEDI':'ACCOV.';$('#crouch').style.filter=crouching?'brightness(1.35)':'none';toast(crouching?'Ti stai muovendo accovacciato':'Sei in piedi')});$('#use').addEventListener('pointerdown',e=>{e.preventDefault();useAction()});
 let lookId=null,lastX=0,lastY=0;const look=$('#look');
